@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Abhishek Barad — M.S. Researcher at IIT Madras. Spacecraft guidance, optimal control, autonomous systems.">
+<meta name="description" content="Abhishek Barad — M.S. (Research), IIT Madras. Optimal control, trajectory optimization, spacecraft guidance, safety-critical autonomous systems.">
 <title>Abhishek Barad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -313,6 +313,61 @@
     color: var(--muted);
   }
 
+
+  /* ─── TEACHING ───────────────────────────────────────── */
+  .pub-desc { font-size: 0.86rem; color: var(--text); line-height: 1.6; margin: 0.2rem 0 0.6rem; }
+
+  /* ─── SCROLL REVEAL ──────────────────────────────────── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.7,.2,1);
+    transition-delay: var(--d, 0s);
+  }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ─── SCROLL PROGRESS (top bar) ──────────────────────── */
+  #progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    width: 100%;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    z-index: 200;
+  }
+
+  /* ─── DESCENT RAIL (powered-descent scroll animation) ── */
+  #descent {
+    position: fixed;
+    top: 50%;
+    left: max(1rem, calc((100vw - 700px) / 4 - 70px));
+    transform: translateY(-46%);
+    width: 140px;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  #descent.show { opacity: 1; }
+  #descent svg { width: 140px; height: min(62vh, 500px); display: block; overflow: visible; }
+  .telemetry {
+    margin-top: 0.6rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.66rem;
+    line-height: 1.55;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .telemetry b { color: var(--accent2); font-weight: 500; }
+  .telemetry .ok { color: var(--accent); }
+  @media (max-width: 1099px) { #descent { display: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+
   /* ─── RESPONSIVE ─────────────────────────────────────── */
   @media (max-width: 540px) {
     .nav-links { display: none; }
@@ -324,6 +379,50 @@
 </head>
 <body>
 
+<div id="progress" aria-hidden="true"></div>
+
+<!-- ── DESCENT RAIL: a lander flies a terrain-avoiding descent as you scroll ── -->
+<div id="descent" aria-hidden="true">
+  <svg viewBox="0 0 140 500">
+    <g id="stars"></g>
+    <!-- planned trajectory (dashed) and flown portion -->
+    <path id="trajPlan" d="M120 18 C 128 170, 30 210, 44 320 S 50 425, 50 452"
+          fill="none" stroke="var(--border)" stroke-width="1.2" stroke-dasharray="3 4"/>
+    <path id="trajFlown" d="M120 18 C 128 170, 30 210, 44 320 S 50 425, 50 452"
+          fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- terrain with an obstacle ridge the trajectory avoids -->
+    <defs>
+      <linearGradient id="groundFade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--bg2)" stop-opacity="1"/>
+        <stop offset="1" stop-color="var(--bg2)" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 470 L18 466 L28 462 L72 462 L84 450 L96 418 L106 398 L114 404 L124 386 L132 410 L140 428 L140 500 L0 500 Z"
+          fill="url(#groundFade)"/>
+    <path d="M0 470 L18 466 L28 462 L72 462 L84 450 L96 418 L106 398 L114 404 L124 386 L132 410 L140 428"
+          fill="none" stroke="var(--muted)" stroke-width="1" stroke-linejoin="round"/>
+    <!-- landing pad -->
+    <line x1="34" y1="462" x2="66" y2="462" stroke="var(--accent2)" stroke-width="2"/>
+    <circle cx="34" cy="462" r="1.6" fill="var(--accent2)"/>
+    <circle cx="66" cy="462" r="1.6" fill="var(--accent2)"/>
+    <!-- lander -->
+    <g id="lander">
+      <polygon id="flame" points="-3,6 3,6 0,16" fill="var(--accent2)" opacity="0.9"/>
+      <line x1="-4" y1="2" x2="-8" y2="9" stroke="var(--heading)" stroke-width="1.1"/>
+      <line x1="4" y1="2" x2="8" y2="9" stroke="var(--heading)" stroke-width="1.1"/>
+      <line x1="-10" y1="9" x2="-6" y2="9" stroke="var(--heading)" stroke-width="1.1"/>
+      <line x1="6" y1="9" x2="10" y2="9" stroke="var(--heading)" stroke-width="1.1"/>
+      <rect x="-5" y="-6" width="10" height="9" rx="2" fill="var(--bg)" stroke="var(--heading)" stroke-width="1.2"/>
+      <circle cx="0" cy="-1.8" r="1.6" fill="var(--accent)"/>
+    </g>
+  </svg>
+  <div class="telemetry">
+    <div>ALT <b id="tAlt">2000</b> m</div>
+    <div>VEL <b id="tVel">-</b> m/s</div>
+    <div id="tStatus">POWERED DESCENT</div>
+  </div>
+</div>
+
 <!-- ── NAV ──────────────────────────────────────────────── -->
 <nav>
   <div class="nav-inner">
@@ -332,6 +431,7 @@
       <li><a href="#about">About</a></li>
       <li><a href="#news">News</a></li>
       <li><a href="#publications">Publications</a></li>
+      <li><a href="#teaching">Teaching</a></li>
       <li><a href="#background">Background</a></li>
     </ul>
     <button id="themeBtn" aria-label="Toggle theme">☾</button>
@@ -341,13 +441,14 @@
 <!-- ── HEADER ────────────────────────────────────────────── -->
 <header>
 <div class="wrap">
-  <div class="header-eyebrow">Aerospace · Guidance &amp; Control</div>
-  <h1>Abhishek<br><em>Barad</em></h1>
-  <p class="header-desc">
-    M.S. (Research) scholar at IIT Madras, working on fuel-efficient autonomous spacecraft landing.
-    I build guidance laws that are both theoretically provable and practically flyable — funded by ISRO.
+  <div class="header-eyebrow reveal">Aerospace · Optimal Control · GNC</div>
+  <h1 class="reveal" style="--d:.08s">Abhishek<br><em>Barad</em></h1>
+  <p class="header-desc reveal" style="--d:.16s">
+    M.S. (Research) in Aerospace Engineering from IIT Madras, specializing in guidance, navigation, and control.
+    I work on optimal control and constrained trajectory optimization for safety-critical autonomous systems,
+    with a focus on fuel-efficient, terrain-aware spacecraft landing.
   </p>
-  <div class="links-row">
+  <div class="links-row reveal" style="--d:.24s">
     <a class="pill primary" href="mailto:abhishekbarad403@gmail.com">✉ Email</a>
     <a class="pill" href="https://drive.google.com/file/d/1HQbDxCdok8w7SQY_0Lp8LjiAS2KbZy_g/view?usp=drive_link" target="_blank" rel="noreferrer">↓ CV</a>
     <a class="pill" href="https://scholar.google.com/citations?user=W1E9_5YAAAAJ&hl=en&authuser=1" target="_blank" rel="noreferrer">Scholar ↗</a>
@@ -360,35 +461,37 @@
 <!-- ── ABOUT ─────────────────────────────────────────────── -->
 <section id="about">
 <div class="wrap">
-  <div class="section-label">About</div>
-  <h2>A little <em>about</em> me</h2>
-  <p>
-    I study how spacecraft can land themselves — accurately, safely, and with minimal fuel —
-    under Dr. Satadal Ghosh at the <a href="https://www.iitm.ac.in" target="_blank">Indian Institute of Technology Madras</a>.
-    My research combines zero-effort-miss / zero-effort-velocity (ZEM/ZEV) guidance with
-    velocity-aware barrier penalties and sliding-mode robustness, targeting the kind of
-    terrain-aware powered descent you'd need for a Moon or Mars mission.
+  <div class="section-label reveal">About</div>
+  <h2 class="reveal">A little <em>about</em> me</h2>
+  <p class="reveal">
+    I study how spacecraft can land themselves — accurately, safely, and with minimal fuel.
+    For my M.S. (Research) at the <a href="https://www.iitm.ac.in" target="_blank" rel="noreferrer">Indian Institute of Technology Madras</a>,
+    under Dr. Satadal Ghosh, I formulated nonlinear, free-final-time optimal-control problems for
+    fuel-efficient landing under state, control, and terminal constraints.
   </p>
-  <p>
-    Alongside spacecraft GNC, I'm drawn to ground robotics — particularly safe motion planning
-    and perception-aware navigation — and I enjoy building full-stack simulations in ROS 2 and Gazebo
-    to close the loop between theory and hardware.
+  <p class="reveal">
+    My work builds terrain-aware guidance that encodes geometric safety constraints through virtual
+    potential barriers, handles bounded thrust and actuator limits, and generates free-final-time
+    trajectories with numerical optimization and search. I validate these methods with large-scale
+    Monte Carlo studies under state and model uncertainty, looking at landing accuracy, fuel use,
+    terrain clearance, and robustness.
   </p>
-  <p>
-    When I'm not debugging quaternion conventions or staring at phase portraits, I'm probably
-    reading about control theory or thinking about how autonomous systems fail gracefully.
+  <p class="reveal">
+    More broadly, I'm interested in optimization-based and robust control for safety-critical
+    autonomous systems — and in the tooling that keeps simulation results honest, from automated
+    benchmarking to CI-driven regression tests.
   </p>
-  <div class="interest-tags">
+  <div class="interest-tags reveal">
     <span class="tag">Optimal Control</span>
+    <span class="tag">Constrained Optimization</span>
+    <span class="tag">Trajectory Optimization</span>
+    <span class="tag">Robust &amp; Adaptive Control</span>
+    <span class="tag">Model Predictive Control</span>
+    <span class="tag">Uncertainty Quantification</span>
+    <span class="tag">Safety-Critical Autonomy</span>
     <span class="tag">Spacecraft GNC</span>
-    <span class="tag">Safe Trajectory Generation</span>
-    <span class="tag">MPC</span>
-    <span class="tag">Sliding Mode Control</span>
-    <span class="tag">ZEM/ZEV Guidance</span>
-    <span class="tag">ROS 2</span>
-    <span class="tag">Gazebo</span>
-    <span class="tag">Python · MATLAB · C++</span>
-    <span class="tag">Autonomous Systems</span>
+    <span class="tag">C++ · Python · MATLAB/Simulink</span>
+    <span class="tag">GitHub Actions · GitLab CI</span>
   </div>
 </div>
 </section>
@@ -396,24 +499,32 @@
 <!-- ── NEWS ──────────────────────────────────────────────── -->
 <section id="news">
 <div class="wrap">
-  <div class="section-label">Latest</div>
-  <h2>News &amp; <em>updates</em></h2>
+  <div class="section-label reveal">Latest</div>
+  <h2 class="reveal">News &amp; <em>updates</em></h2>
   <ul class="news">
-    <li>
+    <li class="reveal">
+      <span class="news-date">2026</span>
+      <span class="news-text">Received the <strong>Institute Research (IR) Award</strong> at IIT Madras for outstanding M.S. thesis research.</span>
+    </li>
+    <li class="reveal">
       <span class="news-date">Jun 2026</span>
-      <span class="news-text">Paper accepted at <strong>MED 2026</strong> — extending terrain-aware powered descent with velocity-aware barrier penalties.</span>
+      <span class="news-text">Completed my <strong>M.S. (Research)</strong> in Aerospace Engineering at IIT Madras.</span>
     </li>
-    <li>
+    <li class="reveal">
+      <span class="news-date">2026</span>
+      <span class="news-text">Paper published at <strong>MED 2026</strong> (Ancona, Italy) on reference surface-following guidance for terrain-aware soft landing.</span>
+    </li>
+    <li class="reveal">
+      <span class="news-date">2026</span>
+      <span class="news-text">Journal manuscript on robust terrain-aware planetary landing guidance submitted to <strong>Aerospace Science and Technology</strong>.</span>
+    </li>
+    <li class="reveal">
       <span class="news-date">Dec 2025</span>
-      <span class="news-text">Presented at <strong>IEEE CDC 2025</strong>. Paper on free-final-time, fuel-efficient landing guidance with obstacle avoidance.</span>
+      <span class="news-text">Presented at <strong>IEEE CDC 2025</strong>. Paper on free-final-time, fuel-efficient landing guidance with terrain avoidance.</span>
     </li>
-    <li>
-      <span class="news-date">2024</span>
-      <span class="news-text">Research funded by <strong>ISRO</strong> under the Space Technology Cell at IIT Madras.</span>
-    </li>
-    <li>
-      <span class="news-date">2023</span>
-      <span class="news-text">Joined the GNC Lab at IIT Madras as an M.S. (Research) student under Dr. Satadal Ghosh.</span>
+    <li class="reveal">
+      <span class="news-date">Jul 2023</span>
+      <span class="news-text">Joined IIT Madras as an M.S. (Research) student in GNC under Dr. Satadal Ghosh.</span>
     </li>
   </ul>
 </div>
@@ -422,21 +533,30 @@
 <!-- ── PUBLICATIONS ──────────────────────────────────────── -->
 <section id="publications">
 <div class="wrap">
-  <div class="section-label">Research</div>
-  <h2>Selected <em>publications</em></h2>
+  <div class="section-label reveal">Research</div>
+  <h2 class="reveal">Selected <em>publications</em></h2>
   <div class="pubs">
 
-    <div class="pub">
-      <div class="pub-venue">MED 2026 &middot; Accepted</div>
+    <div class="pub reveal">
+      <div class="pub-venue">Aerospace Science and Technology &middot; Under review</div>
+      <div class="pub-title">
+        Robust Fuel-Efficient Terrain-Aware Planetary Landing Guidance with Proximity and Closing Velocity-based Penalty
+      </div>
+      <div class="pub-authors">Abhishek Barad, Satadal Ghosh</div>
+    </div>
+
+    <div class="pub reveal">
+      <div class="pub-venue">MED 2026 &middot; Ancona, Italy</div>
       <div class="pub-title">
         Reference Surface-Following Guidance for Fuel-Efficient Terrain-Aware Precision Soft Landing
       </div>
-      <div class="pub-authors">Abhishek Barad, S. Swaminathan, Satadal Ghosh</div>
+      <div class="pub-authors">Abhishek Barad, Satadal Ghosh, S. Swaminathan</div>
       <div class="pub-links">
+        <a href="https://ieeexplore.ieee.org/document/11598044" target="_blank" rel="noreferrer">IEEE ↗</a>
       </div>
     </div>
 
-    <div class="pub">
+    <div class="pub reveal">
       <div class="pub-venue">IEEE CDC 2025</div>
       <div class="pub-title">
         A Fuel-Efficient Free-Final-Time Guidance for Terrain-Avoided Precision Soft Landing of Spacecraft
@@ -452,32 +572,53 @@
 </div>
 </section>
 
+<!-- ── TEACHING ──────────────────────────────────────────── -->
+<section id="teaching">
+<div class="wrap">
+  <div class="section-label reveal">Teaching</div>
+  <h2 class="reveal">Teaching <em>assistantships</em></h2>
+  <ul class="news">
+    <li class="reveal">
+      <span class="news-date">Jul–Nov 2025</span>
+      <span class="news-text"><strong>Low Speed Laboratory</strong> · IIT Madras</span>
+    </li>
+    <li class="reveal">
+      <span class="news-date">Jan–May 2025</span>
+      <span class="news-text"><strong>Flight Dynamics</strong> · Department of Aerospace Engineering, IIT Madras</span>
+    </li>
+    <li class="reveal">
+      <span class="news-date">Jul–Nov 2024</span>
+      <span class="news-text"><strong>Introduction to Aerospace Engineering</strong> · Department of Aerospace Engineering, IIT Madras</span>
+    </li>
+  </ul>
+</div>
+</section>
+
 <!-- ── BACKGROUND ────────────────────────────────────────── -->
 <section id="background">
 <div class="wrap">
-  <div class="section-label">Background</div>
-  <h2>Where I've <em>been</em></h2>
+  <div class="section-label reveal">Background</div>
+  <h2 class="reveal">Where I've <em>been</em></h2>
   <div class="chapters">
 
-    <div class="chapter">
+    <div class="chapter reveal">
       <div class="chapter-meta">
-        <div class="chapter-year">2023 – present</div>
+        <div class="chapter-year">2023 – 2026</div>
         <div class="chapter-loc">Chennai, India</div>
       </div>
       <div class="chapter-body">
         <div class="chapter-org">IIT Madras</div>
-        <div class="chapter-role">M.S. (Research) · Aerospace Engineering</div>
+        <div class="chapter-role">M.S. (Research) · Aerospace Engineering (GNC)</div>
         <div class="chapter-desc">
-          Working on guidance, navigation, and control for autonomous planetary landing under Dr. Satadal Ghosh.
-          Research spans closed-form ZEM/ZEV guidance, barrier-function-based obstacle avoidance,
-          sliding-mode robustness augmentation, and receding-horizon time adaptation —
-          all targeting fuel-efficient, terrain-aware powered descent.
+          Thesis: <em>Fuel-Efficient Free-Final-Time Guidance for Terrain-Avoided Precision Soft Landing</em>,
+          supervised by Dr. Satadal Ghosh. Work spanned free-final-time optimal control, barrier-based
+          terrain avoidance, bounded-thrust trajectory optimization, and Monte Carlo robustness studies.
         </div>
-        <div class="chapter-aside">Funded by ISRO Space Technology Cell.</div>
+        <div class="chapter-aside">Institute Research Award, 2026.</div>
       </div>
     </div>
 
-    <div class="chapter">
+    <div class="chapter reveal">
       <div class="chapter-meta">
         <div class="chapter-year">2018 – 2022</div>
         <div class="chapter-loc">Burla, India</div>
@@ -500,7 +641,7 @@
 <!-- ── FOOTER ────────────────────────────────────────────── -->
 <footer>
   <div class="wrap">
-    <p>Abhishek Barad · IIT Madras · <a href="mailto:abhishekbarad403@gmail.com">email</a> · <a href="https://github.com/raj-abhishek-barad" target="_blank">github</a></p>
+    <p>Abhishek Barad · Bengaluru, India · <a href="mailto:abhishekbarad403@gmail.com">email</a> · <a href="https://github.com/raj-abhishek-barad" target="_blank" rel="noreferrer">github</a></p>
     <p style="margin-top:0.3rem;">Built with HTML &amp; CSS — no framework, no build step.</p>
   </div>
 </footer>
@@ -508,7 +649,8 @@
 <script>
   const btn = document.getElementById('themeBtn');
   const root = document.documentElement;
-  const saved = localStorage.getItem('theme');
+  let saved = null;
+  try { saved = localStorage.getItem('theme'); } catch (e) {}
   if (saved) {
     root.setAttribute('data-theme', saved);
     btn.textContent = saved === 'dark' ? '☾' : '☀';
@@ -516,9 +658,103 @@
   btn.addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
-    localStorage.setItem('theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
     btn.textContent = next === 'dark' ? '☾' : '☀';
   });
+</script>
+
+<script>
+/* ═══ Scroll animations ════════════════════════════════════
+   1. Content fades and rises into view as you scroll.
+   2. A lander flies a terrain-avoiding powered descent on the
+      side rail, tied to scroll position, and touches down on
+      the pad when you reach the bottom of the page.            */
+(function () {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── 1. Reveal on scroll ─────────────────────────────── */
+  const items = document.querySelectorAll('.reveal');
+  if (reduce || !('IntersectionObserver' in window)) {
+    items.forEach(el => el.classList.add('in'));
+  } else {
+    // stagger siblings inside lists / card groups
+    document.querySelectorAll('.news, .pubs, .chapters').forEach(group => {
+      [...group.children].forEach((el, i) => el.style.setProperty('--d', (i * 0.07) + 's'));
+    });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    items.forEach(el => io.observe(el));
+  }
+
+  /* ── 2. Powered-descent rail ─────────────────────────── */
+  const rail = document.getElementById('descent');
+  const bar = document.getElementById('progress');
+  const flown = document.getElementById('trajFlown');
+  const lander = document.getElementById('lander');
+  const flame = document.getElementById('flame');
+  const tAlt = document.getElementById('tAlt'), tVel = document.getElementById('tVel'),
+        tStatus = document.getElementById('tStatus');
+  const L = flown.getTotalLength();
+  flown.style.strokeDasharray = L;
+
+  // a few background stars
+  const stars = document.getElementById('stars');
+  [[14,30],[40,12],[70,48],[96,22],[30,80],[132,70],[8,140],[110,120],[62,150],[20,210]].forEach(([x,y], i) => {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', x); c.setAttribute('cy', y);
+    c.setAttribute('r', i % 3 ? 0.8 : 1.2);
+    c.setAttribute('fill', 'var(--muted)');
+    stars.appendChild(c);
+  });
+
+  let target = 0, p = 0, last = performance.now();
+  function readScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    target = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    rail.classList.toggle('show', window.scrollY > 40);
+  }
+
+  function render(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    p = reduce ? target : p + (target - p) * (1 - Math.exp(-dt * 7));   // smooth follow
+
+    bar.style.transform = `scaleX(${p})`;
+    flown.style.strokeDashoffset = L * (1 - p);
+
+    // position + gentle attitude from path tangent
+    const s = p * L;
+    const pt = flown.getPointAtLength(s);
+    const ah = flown.getPointAtLength(Math.min(L, s + 2));
+    const bh = flown.getPointAtLength(Math.max(0, s - 2));
+    const tilt = Math.atan2(ah.x - bh.x, ah.y - bh.y) * -180 / Math.PI * 0.45;
+    const landed = p > 0.995;
+    lander.setAttribute('transform', `translate(${pt.x} ${pt.y - 3}) rotate(${landed ? 0 : tilt})`);
+
+    // thrust: throttles up through the braking phase near the ground, flickers
+    const throttle = landed ? 0 : 0.35 + 0.65 * Math.pow(p, 1.6);
+    const flick = 1 + 0.18 * Math.sin(now / 45) + 0.1 * Math.sin(now / 17);
+    const len = 6 + 12 * throttle * flick;
+    flame.setAttribute('points', `-3,6 3,6 0,${6 + len}`);
+    flame.style.opacity = landed ? 0 : 0.55 + 0.4 * throttle;
+
+    // telemetry
+    const alt = Math.round(2000 * Math.pow(1 - p, 1.15));
+    const vel = landed ? 0 : (-(1.5 + 58 * Math.pow(1 - p, 0.7))).toFixed(1);
+    tAlt.textContent = alt;
+    tVel.textContent = landed ? '0.0' : vel;
+    tStatus.innerHTML = landed ? '<span class="ok">TOUCHDOWN ✓</span>'
+                      : p > 0.8 ? 'TERMINAL DESCENT' : p > 0.3 ? 'TERRAIN AVOIDANCE' : 'POWERED DESCENT';
+
+    requestAnimationFrame(render);
+  }
+  window.addEventListener('scroll', readScroll, { passive: true });
+  window.addEventListener('resize', readScroll);
+  readScroll();
+  requestAnimationFrame(render);
+})();
 </script>
 </body>
 </html>
