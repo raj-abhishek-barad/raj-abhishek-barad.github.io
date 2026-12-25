@@ -1,760 +1,1726 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Abhishek Barad — M.S. (Research), IIT Madras. Optimal control, trajectory optimization, spacecraft guidance, safety-critical autonomous systems.">
-<title>Abhishek Barad</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<style>
-  /* ─── TOKENS ─────────────────────────────────────────── */
-  :root {
-    --bg:       #0f0f10;
-    --bg2:      #161618;
-    --border:   #2a2a2d;
-    --muted:    #6b6b72;
-    --text:     #d4d4d8;
-    --heading:  #f0f0f2;
-    --accent:   #7c9dbf;   /* muted orbital blue */
-    --accent2:  #b5a27a;   /* warm gold for italics / year markers */
-    --sans:     'Inter', system-ui, sans-serif;
-    --serif:    'Lora', Georgia, serif;
-  }
-  [data-theme="light"] {
-    --bg:       #f8f7f4;
-    --bg2:      #efefeb;
-    --border:   #ddddd8;
-    --muted:    #888882;
-    --text:     #3a3a3c;
-    --heading:  #18181a;
-    --accent:   #4a6fa5;
-    --accent2:  #8a6e3a;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abhishek Barad — Optimal Control, Motion Planning & GNC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --bg-elev: #12151a;
+      --bg-card: #151921;
+      --bg-card-hover: #1a1f29;
+      --border: #252b36;
+      --border-strong: #343d4d;
+      --text: #d5dae2;
+      --text-strong: #f2f5f9;
+      --muted: #8490a3;
+      --accent: #7ca4d4;
+      --accent-soft: rgba(124, 164, 212, 0.14);
+      --gold: #c9ae74;
+      --gold-soft: rgba(201, 174, 116, 0.14);
+      --green: #58c28c;
+      --green-soft: rgba(88, 194, 140, 0.14);
+      --danger: #e06c75;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --max-w: 1120px;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: 'Lora', Georgia, serif;
+    }
 
-  /* ─── RESET ──────────────────────────────────────────── */
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; font-size: 16px; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    font-weight: 400;
-    line-height: 1.7;
-    -webkit-font-smoothing: antialiased;
-  }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  img { max-width: 100%; display: block; }
+    [data-theme="light"] {
+      --bg: #f6f5f1;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #faf9f6;
+      --border: #e1dfd7;
+      --border-strong: #cac7bc;
+      --text: #383c44;
+      --text-strong: #14171c;
+      --muted: #68707d;
+      --accent: #2f5f9a;
+      --accent-soft: rgba(47, 95, 154, 0.10);
+      --gold: #8c6b2e;
+      --gold-soft: rgba(140, 107, 46, 0.10);
+      --green: #1d7f4e;
+      --green-soft: rgba(29, 127, 78, 0.10);
+      --danger: #b93842;
+      --shadow: 0 12px 32px rgba(20, 23, 28, 0.06);
+    }
 
-  /* ─── LAYOUT ─────────────────────────────────────────── */
-  .wrap {
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 0 1.5rem;
-  }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
 
-  /* ─── NAV ────────────────────────────────────────────── */
-  nav {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: var(--bg);
-    border-bottom: 1px solid var(--border);
-    padding: 0.75rem 0;
-  }
-  .nav-inner {
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 0 1.5rem;
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-  }
-  .nav-name {
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 400;
-    color: var(--heading);
-    font-size: 1rem;
-    flex-shrink: 0;
-    margin-right: auto;
-  }
-  .nav-links {
-    display: flex;
-    gap: 1.25rem;
-    list-style: none;
-    font-size: 0.82rem;
-    color: var(--muted);
-  }
-  .nav-links a {
-    color: var(--muted);
-    transition: color 0.15s;
-  }
-  .nav-links a:hover { color: var(--heading); text-decoration: none; }
-  #themeBtn {
-    background: none;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    cursor: pointer;
-    font-size: 0.8rem;
-    padding: 0.2rem 0.55rem;
-    border-radius: 4px;
-    transition: color 0.15s, border-color 0.15s;
-    flex-shrink: 0;
-  }
-  #themeBtn:hover { color: var(--heading); border-color: var(--muted); }
+    /* Subtle grid backdrop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--border) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+      background-size: 64px 64px;
+      opacity: 0.16;
+      mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 10%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 10%, transparent 80%);
+      z-index: 0;
+    }
 
-  /* ─── HEADER ─────────────────────────────────────────── */
-  header {
-    padding: 5rem 0 3.5rem;
-    border-bottom: 1px solid var(--border);
-  }
-  .header-eyebrow {
-    font-size: 0.78rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--accent2);
-    margin-bottom: 1.1rem;
-  }
-  h1 {
-    font-family: var(--serif);
-    font-weight: 400;
-    font-size: clamp(2.4rem, 6vw, 3.4rem);
-    line-height: 1.15;
-    color: var(--heading);
-    margin-bottom: 1rem;
-  }
-  h1 em { font-style: italic; color: var(--accent2); }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 22px;
+    }
 
-  .header-desc {
-    max-width: 540px;
-    font-size: 1rem;
-    color: var(--text);
-    margin-bottom: 1.8rem;
-    line-height: 1.75;
-  }
-  .links-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
-  }
-  .pill {
-    display: inline-block;
-    font-size: 0.82rem;
-    padding: 0.3rem 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: 100px;
-    color: var(--muted);
-    transition: color 0.15s, border-color 0.15s;
-  }
-  .pill:hover {
-    color: var(--heading);
-    border-color: var(--muted);
-    text-decoration: none;
-  }
-  .pill.primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
-  .pill.primary:hover { opacity: 0.88; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; background: none; border: none; color: inherit; }
 
-  /* ─── SECTION ────────────────────────────────────────── */
-  section {
-    padding: 3.5rem 0;
-    border-bottom: 1px solid var(--border);
-  }
-  section:last-of-type { border-bottom: none; }
-  .section-label {
-    font-size: 0.72rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--accent2);
-    margin-bottom: 0.4rem;
-  }
-  h2 {
-    font-family: var(--serif);
-    font-weight: 400;
-    font-size: 1.65rem;
-    color: var(--heading);
-    margin-bottom: 1.5rem;
-    line-height: 1.3;
-  }
-  h2 em { font-style: italic; color: var(--accent2); }
-  p { margin-bottom: 1rem; }
-  p:last-child { margin-bottom: 0; }
+    /* Navbar */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 62px;
+      gap: 16px;
+    }
+    .brand {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-strong);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .nav-links a { position: relative; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--text-strong); }
+    .nav-links a.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -6px;
+      height: 2px; border-radius: 2px;
+      background: var(--gold);
+    }
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0; height: 2px; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      z-index: 60;
+      transition: width 0.08s linear;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      display: grid;
+      place-items: center;
+      color: var(--text-strong);
+      font-size: 0.95rem;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .icon-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .mobile-menu-btn { display: none; }
 
-  /* ─── INTERESTS ROW ──────────────────────────────────── */
-  .interest-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 1rem;
-  }
-  .tag {
-    font-size: 0.78rem;
-    padding: 0.2rem 0.6rem;
-    border-radius: 4px;
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    color: var(--muted);
-  }
+    /* Hero */
+    .hero {
+      padding: 46px 0 32px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--green) 40%, transparent);
+      background: var(--green-soft);
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      margin-bottom: 18px;
+    }
+    .pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(88, 194, 140, 0.6); }
+      70% { box-shadow: 0 0 0 8px rgba(88, 194, 140, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(88, 194, 140, 0); }
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.5rem, 5vw, 3.65rem);
+      font-weight: 600;
+      line-height: 1.08;
+      color: var(--text-strong);
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+    h1 em {
+      font-style: italic;
+      color: var(--gold);
+      font-weight: 500;
+    }
+    .hero-bio {
+      font-size: 1.02rem;
+      color: var(--text);
+      max-width: 58ch;
+      margin-bottom: 24px;
+    }
+    .hero-bio strong { color: var(--text-strong); font-weight: 600; }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-strong);
+      transition: all 0.18s ease;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b0d10;
+      font-weight: 600;
+    }
+    [data-theme="light"] .btn-primary { color: #ffffff; }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      border-color: var(--accent);
+      background: var(--accent);
+    }
 
-  /* ─── CHAPTERS (timeline) ────────────────────────────── */
-  .chapters { display: flex; flex-direction: column; gap: 0; }
-  .chapter {
-    display: grid;
-    grid-template-columns: 90px 1fr;
-    gap: 0 1.5rem;
-    padding: 1.5rem 0;
-    border-top: 1px solid var(--border);
-  }
-  .chapter:last-child { border-bottom: 1px solid var(--border); }
-  .chapter-meta {
-    padding-top: 0.15rem;
-  }
-  .chapter-year {
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    color: var(--accent2);
-    font-family: var(--serif);
-    font-style: italic;
-    line-height: 1.4;
-  }
-  .chapter-loc {
-    font-size: 0.72rem;
-    color: var(--muted);
-    margin-top: 0.2rem;
-  }
-  .chapter-body {}
-  .chapter-org {
-    font-weight: 600;
-    color: var(--heading);
-    font-size: 0.95rem;
-    margin-bottom: 0.15rem;
-  }
-  .chapter-role {
-    font-size: 0.85rem;
-    color: var(--accent);
-    margin-bottom: 0.5rem;
-  }
-  .chapter-desc {
-    font-size: 0.9rem;
-    color: var(--text);
-    line-height: 1.65;
-  }
-  .chapter-aside {
-    margin-top: 0.4rem;
-    font-size: 0.82rem;
-    font-family: var(--serif);
-    font-style: italic;
-    color: var(--muted);
-  }
+    /* Interactive Trajectory Simulator Card */
+    .sim-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 315px;
+    }
+    .sim-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .sim-title {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .sim-phase {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+    }
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      height: 196px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #080a0d;
+    }
+    [data-theme="light"] .canvas-box { background: #10151d; }
+    canvas#descentCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas#descentCanvas.dragging { cursor: grabbing; }
+    .canvas-hint {
+      position: absolute;
+      bottom: 6px; left: 8px;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      color: rgba(213, 218, 226, 0.72);
+      background: rgba(8, 10, 13, 0.68);
+      padding: 2px 7px;
+      border-radius: 999px;
+      pointer-events: none;
+      letter-spacing: 0.03em;
+    }
+    .descent-bar-wrap {
+      width: 100%;
+      height: 4px;
+      background: var(--bg-elev);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+    .descent-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.06s linear;
+    }
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .tel-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .tel-label {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+    .tel-val {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-strong);
+    }
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chip-btn {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .chip-btn:hover { color: var(--text-strong); border-color: var(--border-strong); }
+    .chip-btn.active {
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+      background: var(--accent-soft);
+    }
 
-  /* ─── PUBLICATIONS ───────────────────────────────────── */
-  .pubs { display: flex; flex-direction: column; gap: 1.25rem; }
-  .pub {
-    padding: 1.25rem;
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-  }
-  .pub-venue {
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--accent2);
-    margin-bottom: 0.35rem;
-  }
-  .pub-title {
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: var(--heading);
-    line-height: 1.45;
-    margin-bottom: 0.35rem;
-  }
-  .pub-authors {
-    font-size: 0.82rem;
-    color: var(--muted);
-    margin-bottom: 0.6rem;
-  }
-  .pub-links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-  .pub-links a {
-    font-size: 0.78rem;
-    color: var(--accent);
-    border: 1px solid var(--border);
-    padding: 0.15rem 0.5rem;
-    border-radius: 4px;
-    transition: border-color 0.15s;
-  }
-  .pub-links a:hover { border-color: var(--accent); text-decoration: none; }
+    /* Bento Impact Strip */
+    .bento-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 12px 0 56px;
+    }
+    .bento-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .bento-tile:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .bento-kicker {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .bento-main {
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--text-strong);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+    .bento-sub {
+      font-size: 0.81rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
 
-  /* ─── NEWS ───────────────────────────────────────────── */
-  .news { list-style: none; display: flex; flex-direction: column; gap: 0; }
-  .news li {
-    display: grid;
-    grid-template-columns: 110px 1fr;
-    gap: 0 1rem;
-    padding: 0.75rem 0;
-    border-top: 1px solid var(--border);
-    font-size: 0.9rem;
-  }
-  .news li:last-child { border-bottom: 1px solid var(--border); }
-  .news-date { color: var(--accent2); font-size: 0.8rem; font-family: var(--serif); font-style: italic; padding-top: 0.05rem; }
-  .news-text { color: var(--text); }
+    /* Section Headings */
+    section { padding: 36px 0; scroll-margin-top: 72px; }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    h2 {
+      font-family: var(--serif);
+      font-size: 1.7rem;
+      font-weight: 600;
+      color: var(--text-strong);
+      letter-spacing: -0.015em;
+    }
 
-  /* ─── FOOTER ─────────────────────────────────────────── */
-  footer {
-    padding: 2.5rem 0;
-    text-align: center;
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
+    /* Filter Chips */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-btn {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { color: var(--text-strong); border-color: var(--border-strong); }
+    .filter-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    }
 
+    /* Project Grid */
+    .proj-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .proj-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.2s, transform 0.2s, background 0.2s;
+    }
+    .proj-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+    .proj-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .proj-badge {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .proj-year {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .proj-title {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-strong);
+      line-height: 1.3;
+    }
+    .proj-desc {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .proj-metric {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--green);
+      background: var(--green-soft);
+      border: 1px solid color-mix(in srgb, var(--green) 28%, transparent);
+      border-radius: 8px;
+      padding: 7px 11px;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+    .tag-btn { cursor: pointer; }
+    .tag-btn:hover, .tag-btn.active {
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+      background: var(--accent-soft);
+    }
+    .proj-card.highlight {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold), var(--shadow);
+    }
+    .proj-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+    .mini-link {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--accent);
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      transition: all 0.15s;
+    }
+    .mini-link:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
 
-  /* ─── TEACHING ───────────────────────────────────────── */
-  .pub-desc { font-size: 0.86rem; color: var(--text); line-height: 1.6; margin: 0.2rem 0 0.6rem; }
+    /* Two-column sections */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+    }
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .pub-list, .timeline { display: flex; flex-direction: column; gap: 16px; }
+    .pub-item {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pub-item:last-child { padding-bottom: 0; border-bottom: none; }
+    .pub-venue {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .pub-title {
+      font-family: var(--serif);
+      font-size: 1.04rem;
+      font-weight: 600;
+      color: var(--text-strong);
+      margin-bottom: 4px;
+      line-height: 1.38;
+    }
+    .pub-authors {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .pub-authors strong { color: var(--text-strong); font-weight: 500; }
 
-  /* ─── SCROLL REVEAL ──────────────────────────────────── */
-  .reveal {
-    opacity: 0;
-    transform: translateY(18px);
-    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.7,.2,1);
-    transition-delay: var(--d, 0s);
-  }
-  .reveal.in { opacity: 1; transform: none; }
+    /* News & Timeline */
+    .news-item, .tl-item {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .news-item:last-child, .tl-item:last-child { padding-bottom: 0; border-bottom: none; }
+    .news-date, .tl-date {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--gold);
+      padding-top: 2px;
+    }
+    .news-text { font-size: 0.88rem; color: var(--text); }
+    .tl-role {
+      font-family: var(--serif);
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+    .tl-org { font-size: 0.86rem; color: var(--accent); margin-bottom: 4px; }
+    .tl-note { font-size: 0.85rem; color: var(--muted); }
 
-  /* ─── SCROLL PROGRESS (top bar) ──────────────────────── */
-  #progress {
-    position: fixed;
-    top: 0; left: 0;
-    height: 2px;
-    width: 100%;
-    transform-origin: 0 50%;
-    transform: scaleX(0);
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    z-index: 200;
-  }
+    /* Stack Box */
+    .stack-group { margin-bottom: 14px; }
+    .stack-group:last-child { margin-bottom: 0; }
+    .stack-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
 
-  /* ─── DESCENT RAIL (powered-descent scroll animation) ── */
-  #descent {
-    position: fixed;
-    top: 50%;
-    left: max(1rem, calc((100vw - 700px) / 4 - 70px));
-    transform: translateY(-46%);
-    width: 140px;
-    z-index: 50;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.6s ease;
-  }
-  #descent.show { opacity: 1; }
-  #descent svg { width: 140px; height: min(62vh, 500px); display: block; overflow: visible; }
-  .telemetry {
-    margin-top: 0.6rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.66rem;
-    line-height: 1.55;
-    color: var(--muted);
-    letter-spacing: 0.04em;
-  }
-  .telemetry b { color: var(--accent2); font-weight: 500; }
-  .telemetry .ok { color: var(--accent); }
-  @media (max-width: 1099px) { #descent { display: none; } }
+    /* Hire Me Banner */
+    .hire-banner {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--bg-card)), var(--bg-card));
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+      border-radius: var(--radius);
+      padding: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 12px;
+    }
+    .hire-banner h3 {
+      font-family: var(--serif);
+      font-size: 1.45rem;
+      color: var(--text-strong);
+      margin-bottom: 6px;
+    }
+    .hire-banner p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 58ch;
+    }
 
-  @media (prefers-reduced-motion: reduce) {
-    .reveal { opacity: 1; transform: none; transition: none; }
-  }
+    /* Footer */
+    footer {
+      margin-top: 44px;
+      padding: 24px 0 40px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    footer a:hover { color: var(--text-strong); }
 
-  /* ─── RESPONSIVE ─────────────────────────────────────── */
-  @media (max-width: 540px) {
-    .nav-links { display: none; }
-    .chapter { grid-template-columns: 1fr; gap: 0.25rem; }
-    .chapter-meta { display: flex; gap: 0.75rem; align-items: baseline; }
-    .news li { grid-template-columns: 1fr; gap: 0.15rem; }
-  }
-</style>
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      max-width: 640px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .modal-body p { margin-bottom: 12px; font-size: 0.92rem; }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .modal-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .modal-box h4 {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .modal-box p { margin: 0; font-size: 0.85rem; color: var(--text); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text-strong);
+      color: var(--bg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; }
+      .bento-strip { grid-template-columns: repeat(2, 1fr); }
+      .proj-grid { grid-template-columns: 1fr; }
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 62px;
+        left: 0;
+        right: 0;
+        background: var(--bg-elev);
+        border-bottom: 1px solid var(--border);
+        padding: 16px 22px;
+        gap: 14px;
+      }
+      .mobile-menu-btn { display: grid; }
+      .bento-strip { grid-template-columns: 1fr; }
+      .modal-grid { grid-template-columns: 1fr; }
+      .news-item, .tl-item { grid-template-columns: 1fr; gap: 4px; }
+      .hire-banner { padding: 20px; }
+    }
+  </style>
 </head>
 <body>
-
-<div id="progress" aria-hidden="true"></div>
-
-<!-- ── DESCENT RAIL: a lander flies a terrain-avoiding descent as you scroll ── -->
-<div id="descent" aria-hidden="true">
-  <svg viewBox="0 0 140 500">
-    <g id="stars"></g>
-    <!-- planned trajectory (dashed) and flown portion -->
-    <path id="trajPlan" d="M120 18 C 128 170, 30 210, 44 320 S 50 425, 50 452"
-          fill="none" stroke="var(--border)" stroke-width="1.2" stroke-dasharray="3 4"/>
-    <path id="trajFlown" d="M120 18 C 128 170, 30 210, 44 320 S 50 425, 50 452"
-          fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/>
-    <!-- terrain with an obstacle ridge the trajectory avoids -->
-    <defs>
-      <linearGradient id="groundFade" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="var(--bg2)" stop-opacity="1"/>
-        <stop offset="1" stop-color="var(--bg2)" stop-opacity="0"/>
-      </linearGradient>
-    </defs>
-    <path d="M0 470 L18 466 L28 462 L72 462 L84 450 L96 418 L106 398 L114 404 L124 386 L132 410 L140 428 L140 500 L0 500 Z"
-          fill="url(#groundFade)"/>
-    <path d="M0 470 L18 466 L28 462 L72 462 L84 450 L96 418 L106 398 L114 404 L124 386 L132 410 L140 428"
-          fill="none" stroke="var(--muted)" stroke-width="1" stroke-linejoin="round"/>
-    <!-- landing pad -->
-    <line x1="34" y1="462" x2="66" y2="462" stroke="var(--accent2)" stroke-width="2"/>
-    <circle cx="34" cy="462" r="1.6" fill="var(--accent2)"/>
-    <circle cx="66" cy="462" r="1.6" fill="var(--accent2)"/>
-    <!-- lander -->
-    <g id="lander">
-      <polygon id="flame" points="-3,6 3,6 0,16" fill="var(--accent2)" opacity="0.9"/>
-      <line x1="-4" y1="2" x2="-8" y2="9" stroke="var(--heading)" stroke-width="1.1"/>
-      <line x1="4" y1="2" x2="8" y2="9" stroke="var(--heading)" stroke-width="1.1"/>
-      <line x1="-10" y1="9" x2="-6" y2="9" stroke="var(--heading)" stroke-width="1.1"/>
-      <line x1="6" y1="9" x2="10" y2="9" stroke="var(--heading)" stroke-width="1.1"/>
-      <rect x="-5" y="-6" width="10" height="9" rx="2" fill="var(--bg)" stroke="var(--heading)" stroke-width="1.2"/>
-      <circle cx="0" cy="-1.8" r="1.6" fill="var(--accent)"/>
-    </g>
-  </svg>
-  <div class="telemetry">
-    <div>ALT <b id="tAlt">2000</b> m</div>
-    <div>VEL <b id="tVel">-</b> m/s</div>
-    <div id="tStatus">POWERED DESCENT</div>
-  </div>
-</div>
-
-<!-- ── NAV ──────────────────────────────────────────────── -->
-<nav>
-  <div class="nav-inner">
-    <span class="nav-name">Abhishek Barad</span>
-    <ul class="nav-links">
-      <li><a href="#about">About</a></li>
-      <li><a href="#news">News</a></li>
-      <li><a href="#publications">Publications</a></li>
-      <li><a href="#teaching">Teaching</a></li>
-      <li><a href="#background">Background</a></li>
-    </ul>
-    <button id="themeBtn" aria-label="Toggle theme">☾</button>
-  </div>
-</nav>
-
-<!-- ── HEADER ────────────────────────────────────────────── -->
-<header>
-<div class="wrap">
-  <div class="header-eyebrow reveal">Aerospace · Optimal Control · GNC</div>
-  <h1 class="reveal" style="--d:.08s">Abhishek<br><em>Barad</em></h1>
-  <p class="header-desc reveal" style="--d:.16s">
-    M.S. (Research) in Aerospace Engineering from IIT Madras, specializing in guidance, navigation, and control.
-    I work on optimal control and constrained trajectory optimization for safety-critical autonomous systems,
-    with a focus on fuel-efficient, terrain-aware spacecraft landing.
-  </p>
-  <div class="links-row reveal" style="--d:.24s">
-    <a class="pill primary" href="mailto:abhishekbarad403@gmail.com">✉ Email</a>
-    <a class="pill" href="https://drive.google.com/file/d/1HQbDxCdok8w7SQY_0Lp8LjiAS2KbZy_g/view?usp=drive_link" target="_blank" rel="noreferrer">↓ CV</a>
-    <a class="pill" href="https://scholar.google.com/citations?user=W1E9_5YAAAAJ&hl=en&authuser=1" target="_blank" rel="noreferrer">Scholar ↗</a>
-    <a class="pill" href="https://github.com/raj-abhishek-barad" target="_blank" rel="noreferrer">GitHub ↗</a>
-    <a class="pill" href="https://www.linkedin.com/in/abhishekbarad/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-  </div>
-</div>
-</header>
-
-<!-- ── ABOUT ─────────────────────────────────────────────── -->
-<section id="about">
-<div class="wrap">
-  <div class="section-label reveal">About</div>
-  <h2 class="reveal">A little <em>about</em> me</h2>
-  <p class="reveal">
-    I study how spacecraft can land themselves — accurately, safely, and with minimal fuel.
-    For my M.S. (Research) at the <a href="https://www.iitm.ac.in" target="_blank" rel="noreferrer">Indian Institute of Technology Madras</a>,
-    under Dr. Satadal Ghosh, I formulated nonlinear, free-final-time optimal-control problems for
-    fuel-efficient landing under state, control, and terminal constraints.
-  </p>
-  <p class="reveal">
-    My work builds terrain-aware guidance that encodes geometric safety constraints through virtual
-    potential barriers, handles bounded thrust and actuator limits, and generates free-final-time
-    trajectories with numerical optimization and search. I validate these methods with large-scale
-    Monte Carlo studies under state and model uncertainty, looking at landing accuracy, fuel use,
-    terrain clearance, and robustness.
-  </p>
-  <p class="reveal">
-    More broadly, I'm interested in optimization-based and robust control for safety-critical
-    autonomous systems — and in the tooling that keeps simulation results honest, from automated
-    benchmarking to CI-driven regression tests.
-  </p>
-  <div class="interest-tags reveal">
-    <span class="tag">Optimal Control</span>
-    <span class="tag">Constrained Optimization</span>
-    <span class="tag">Trajectory Optimization</span>
-    <span class="tag">Robust &amp; Adaptive Control</span>
-    <span class="tag">Model Predictive Control</span>
-    <span class="tag">Uncertainty Quantification</span>
-    <span class="tag">Safety-Critical Autonomy</span>
-    <span class="tag">Spacecraft GNC</span>
-    <span class="tag">C++ · Python · MATLAB/Simulink</span>
-    <span class="tag">GitHub Actions · GitLab CI</span>
-  </div>
-</div>
-</section>
-
-<!-- ── NEWS ──────────────────────────────────────────────── -->
-<section id="news">
-<div class="wrap">
-  <div class="section-label reveal">Latest</div>
-  <h2 class="reveal">News &amp; <em>updates</em></h2>
-  <ul class="news">
-    <li class="reveal">
-      <span class="news-date">2026</span>
-      <span class="news-text">Received the <strong>Institute Research (IR) Award</strong> at IIT Madras for outstanding M.S. thesis research.</span>
-    </li>
-    <li class="reveal">
-      <span class="news-date">Jun 2026</span>
-      <span class="news-text">Completed my <strong>M.S. (Research)</strong> in Aerospace Engineering at IIT Madras.</span>
-    </li>
-    <li class="reveal">
-      <span class="news-date">2026</span>
-      <span class="news-text">Paper published at <strong>MED 2026</strong> (Ancona, Italy) on reference surface-following guidance for terrain-aware soft landing.</span>
-    </li>
-    <li class="reveal">
-      <span class="news-date">2026</span>
-      <span class="news-text">Journal manuscript on robust terrain-aware planetary landing guidance submitted to <strong>Aerospace Science and Technology</strong>.</span>
-    </li>
-    <li class="reveal">
-      <span class="news-date">Dec 2025</span>
-      <span class="news-text">Presented at <strong>IEEE CDC 2025</strong>. Paper on free-final-time, fuel-efficient landing guidance with terrain avoidance.</span>
-    </li>
-    <li class="reveal">
-      <span class="news-date">Jul 2023</span>
-      <span class="news-text">Joined IIT Madras as an M.S. (Research) student in GNC under Dr. Satadal Ghosh.</span>
-    </li>
-  </ul>
-</div>
-</section>
-
-<!-- ── PUBLICATIONS ──────────────────────────────────────── -->
-<section id="publications">
-<div class="wrap">
-  <div class="section-label reveal">Research</div>
-  <h2 class="reveal">Selected <em>publications</em></h2>
-  <div class="pubs">
-
-    <div class="pub reveal">
-      <div class="pub-venue">Aerospace Science and Technology &middot; Under review</div>
-      <div class="pub-title">
-        Robust Fuel-Efficient Terrain-Aware Planetary Landing Guidance with Proximity and Closing Velocity-based Penalty
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <nav>
+    <div class="wrap nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Abhishek Barad</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="#work">Work</a>
+        <a href="#publications">Publications</a>
+        <a href="#background">Background</a>
+        <a href="#contact">Contact</a>
       </div>
-      <div class="pub-authors">Abhishek Barad, Satadal Ghosh</div>
-    </div>
-
-    <div class="pub reveal">
-      <div class="pub-venue">MED 2026 &middot; Ancona, Italy</div>
-      <div class="pub-title">
-        Reference Surface-Following Guidance for Fuel-Efficient Terrain-Aware Precision Soft Landing
-      </div>
-      <div class="pub-authors">Abhishek Barad, Satadal Ghosh, S. Swaminathan</div>
-      <div class="pub-links">
-        <a href="https://ieeexplore.ieee.org/document/11598044" target="_blank" rel="noreferrer">IEEE ↗</a>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle color theme" title="Toggle theme">☾</button>
+        <button class="icon-btn mobile-menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
       </div>
     </div>
+  </nav>
 
-    <div class="pub reveal">
-      <div class="pub-venue">IEEE CDC 2025</div>
-      <div class="pub-title">
-        A Fuel-Efficient Free-Final-Time Guidance for Terrain-Avoided Precision Soft Landing of Spacecraft
-      </div>
-      <div class="pub-authors">Abhishek Barad, Satadal Ghosh</div>
-      <div class="pub-links">
-        <a href="https://ieeexplore.ieee.org/abstract/document/11313021" target="_blank" rel="noreferrer">IEEE ↗</a>
-        <a href="https://doi.org/10.1109/CDC57313.2025.11313021" target="_blank" rel="noreferrer">DOI ↗</a>
-      </div>
-    </div>
-
-  </div>
-</div>
-</section>
-
-<!-- ── TEACHING ──────────────────────────────────────────── -->
-<section id="teaching">
-<div class="wrap">
-  <div class="section-label reveal">Teaching</div>
-  <h2 class="reveal">Teaching <em>assistantships</em></h2>
-  <ul class="news">
-    <li class="reveal">
-      <span class="news-date">Jul–Nov 2025</span>
-      <span class="news-text"><strong>Low Speed Laboratory</strong> · IIT Madras</span>
-    </li>
-    <li class="reveal">
-      <span class="news-date">Jan–May 2025</span>
-      <span class="news-text"><strong>Flight Dynamics</strong> · Department of Aerospace Engineering, IIT Madras</span>
-    </li>
-    <li class="reveal">
-      <span class="news-date">Jul–Nov 2024</span>
-      <span class="news-text"><strong>Introduction to Aerospace Engineering</strong> · Department of Aerospace Engineering, IIT Madras</span>
-    </li>
-  </ul>
-</div>
-</section>
-
-<!-- ── BACKGROUND ────────────────────────────────────────── -->
-<section id="background">
-<div class="wrap">
-  <div class="section-label reveal">Background</div>
-  <h2 class="reveal">Where I've <em>been</em></h2>
-  <div class="chapters">
-
-    <div class="chapter reveal">
-      <div class="chapter-meta">
-        <div class="chapter-year">2023 – 2026</div>
-        <div class="chapter-loc">Chennai, India</div>
-      </div>
-      <div class="chapter-body">
-        <div class="chapter-org">IIT Madras</div>
-        <div class="chapter-role">M.S. (Research) · Aerospace Engineering (GNC)</div>
-        <div class="chapter-desc">
-          Thesis: <em>Fuel-Efficient Free-Final-Time Guidance for Terrain-Avoided Precision Soft Landing</em>,
-          supervised by Dr. Satadal Ghosh. Work spanned free-final-time optimal control, barrier-based
-          terrain avoidance, bounded-thrust trajectory optimization, and Monte Carlo robustness studies.
+  <main class="wrap" id="top">
+    <!-- Hero -->
+    <header class="hero">
+      <div>
+        <div class="status-pill">
+          <span class="pulse" aria-hidden="true"></span>
+          OPEN TO FULL-TIME R&amp;D · MOTION PLANNING &amp; GNC
         </div>
-        <div class="chapter-aside">Institute Research Award, 2026.</div>
-      </div>
-    </div>
-
-    <div class="chapter reveal">
-      <div class="chapter-meta">
-        <div class="chapter-year">2018 – 2022</div>
-        <div class="chapter-loc">Burla, India</div>
-      </div>
-      <div class="chapter-body">
-        <div class="chapter-org">Veer Surendra Sai University of Technology</div>
-        <div class="chapter-role">B.Tech. · Electrical Engineering</div>
-        <div class="chapter-desc">
-          Built foundational skills in control systems, signals, and mathematics.
-          Developed early interests in dynamics and simulation that eventually led to
-          a focused research path in spacecraft GNC at IIT Madras.
+        <div class="eyebrow">Aerospace · Optimal Control · Motion Planning · GNC</div>
+        <h1>Abhishek <em>Barad</em></h1>
+        <p class="hero-bio">
+          M.S. (Research) in Aerospace Engineering from <strong>IIT Madras</strong>, recipient of the
+          <strong>2026 Institute Research Award</strong>. I formulate nonlinear, free-final-time optimal control
+          and constrained trajectory optimization laws for safety-critical autonomous systems, with a focus
+          on fuel-efficient, terrain-aware spacecraft landing and rigorous Monte Carlo validation.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://drive.google.com/file/d/1HQbDxCdok8w7SQY_0Lp8LjiAS2KbZy_g/view?usp=drive_link" target="_blank" rel="noopener">↓ Download CV</a>
+          <button class="btn" id="copyEmailHero">✉ Copy Email</button>
+          <a class="btn" href="https://github.com/raj-abhishek-barad" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn" href="https://scholar.google.com/citations?user=W1E9_5YAAAAJ&hl=en" target="_blank" rel="noopener">Scholar ↗</a>
+          <a class="btn" href="https://www.linkedin.com/in/abhishekbarad/" target="_blank" rel="noopener">LinkedIn ↗</a>
         </div>
       </div>
+
+      <!-- Interactive Powered Descent Simulation -->
+      <aside class="sim-card" aria-label="Interactive powered descent trajectory simulator">
+        <div class="sim-header">
+          <span class="sim-title">Live Optimal Guidance Preview</span>
+          <span class="sim-phase" id="simPhase">POWERED DESCENT</span>
+        </div>
+        <div class="canvas-box">
+          <canvas id="descentCanvas"></canvas>
+          <span class="canvas-hint" id="canvasHint">Drag ridge to reshape terrain</span>
+        </div>
+        <div class="descent-bar-wrap" aria-hidden="true">
+          <div class="descent-bar-fill" id="descentBarFill"></div>
+        </div>
+        <div class="telemetry">
+          <div class="tel-item">
+            <span class="tel-label">ALTITUDE</span>
+            <span class="tel-val" id="telAlt">2000 m</span>
+          </div>
+          <div class="tel-item">
+            <span class="tel-label">DESCENT VEL</span>
+            <span class="tel-val" id="telVel">-59.5 m/s</span>
+          </div>
+          <div class="tel-item">
+            <span class="tel-label">CLEARANCE</span>
+            <span class="tel-val" id="telClr">SAFE</span>
+          </div>
+        </div>
+        <div class="sim-controls">
+          <button class="chip-btn" id="playPauseBtn">❚❚ Pause</button>
+          <button class="chip-btn" id="replayBtn">↻ Replay</button>
+          <button class="chip-btn" id="speedBtn">1× Speed</button>
+          <button class="chip-btn active" id="mcToggleBtn">MC Fan</button>
+          <button class="chip-btn active" id="vecToggleBtn">Thrust Vec</button>
+          <button class="chip-btn active" id="obsToggleBtn">Hazard Ridge</button>
+        </div>
+      </aside>
+    </header>
+
+    <!-- Bento Impact Strip -->
+    <section class="bento-strip" style="padding:0;" aria-label="Career highlights">
+      <div class="bento-tile">
+        <div class="bento-kicker">Recognition</div>
+        <div class="bento-main">IR Award 2026</div>
+        <div class="bento-sub">IIT Madras Institute Research Award for outstanding M.S. thesis research.</div>
+      </div>
+      <div class="bento-tile">
+        <div class="bento-kicker">Funded Research</div>
+        <div class="bento-main">ISRO / VSSC Thesis</div>
+        <div class="bento-sub">Terrain-aware free-final-time soft-landing guidance validated via Monte Carlo.</div>
+      </div>
+      <div class="bento-tile">
+        <div class="bento-kicker">Publications</div>
+        <div class="bento-main">CDC ’25 · MED ’26</div>
+        <div class="bento-sub">Two peer-reviewed IEEE papers + journal manuscript under review at AST.</div>
+      </div>
+      <div class="bento-tile">
+        <div class="bento-kicker">Teaching</div>
+        <div class="bento-main">3× TA · IIT Madras</div>
+        <div class="bento-sub">Low Speed Lab, Flight Dynamics &amp; Intro to Aerospace (2024–2025).</div>
+      </div>
+    </section>
+
+    <!-- Featured Work & Research Projects -->
+    <section id="work">
+      <div class="sec-head">
+        <div>
+          <div class="sec-eyebrow">Proof-First Portfolio</div>
+          <h2>Featured Research &amp; Engineering Work</h2>
+        </div>
+        <div class="filters" role="group" aria-label="Filter projects">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="gnc">Spacecraft GNC</button>
+          <button class="filter-btn" data-filter="planning">Motion Planning</button>
+          <button class="filter-btn" data-filter="control">Optimal Control</button>
+        </div>
+      </div>
+
+      <div class="proj-grid" id="projGrid"></div>
+    </section>
+
+    <!-- Publications & Technical Stack -->
+    <section id="publications">
+      <div class="sec-head">
+        <div>
+          <div class="sec-eyebrow">Peer-Reviewed Output</div>
+          <h2>Selected Publications &amp; Stack</h2>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="panel">
+          <div class="pub-list">
+            <article class="pub-item">
+              <div class="pub-venue">Aerospace Science and Technology · Under Review</div>
+              <h3 class="pub-title">Robust Fuel-Efficient Terrain-Aware Planetary Landing Guidance with Proximity and Closing Velocity-based Penalty</h3>
+              <div class="pub-authors"><strong>Abhishek Barad</strong>, Satadal Ghosh</div>
+              <div class="proj-links" style="padding-top:0;">
+                <span class="tag">Manuscript Submitted (2026)</span>
+              </div>
+            </article>
+
+            <article class="pub-item">
+              <div class="pub-venue">MED 2026 · Ancona, Italy</div>
+              <h3 class="pub-title">Reference Surface-Following Guidance for Fuel-Efficient Terrain-Aware Precision Soft Landing</h3>
+              <div class="pub-authors"><strong>Abhishek Barad</strong>, Satadal Ghosh, S. Swaminathan</div>
+              <div class="proj-links" style="padding-top:0;">
+                <a class="mini-link" href="https://ieeexplore.ieee.org/document/11598044" target="_blank" rel="noopener">IEEE Xplore ↗</a>
+                <button class="mini-link bib-btn" data-bib="med2026">Copy BibTeX</button>
+              </div>
+            </article>
+
+            <article class="pub-item">
+              <div class="pub-venue">IEEE CDC 2025</div>
+              <h3 class="pub-title">A Fuel-Efficient Free-Final-Time Guidance for Terrain-Avoided Precision Soft Landing of Spacecraft</h3>
+              <div class="pub-authors"><strong>Abhishek Barad</strong>, Satadal Ghosh</div>
+              <div class="proj-links" style="padding-top:0;">
+                <a class="mini-link" href="https://ieeexplore.ieee.org/abstract/document/11313021" target="_blank" rel="noopener">IEEE Xplore ↗</a>
+                <a class="mini-link" href="https://doi.org/10.1109/CDC57313.2025.11313021" target="_blank" rel="noopener">DOI ↗</a>
+                <button class="mini-link bib-btn" data-bib="cdc2025">Copy BibTeX</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <aside class="panel" aria-label="Technical stack">
+          <div class="stack-group">
+            <div class="stack-label">Methods &amp; Domains <span style="opacity:0.7;">· click to highlight work</span></div>
+            <div class="tags">
+              <button class="tag tag-btn" data-skill="Optimal Control">Optimal Control</button>
+              <button class="tag tag-btn" data-skill="Trajectory Optimization">Trajectory Optimization</button>
+              <button class="tag tag-btn" data-skill="Boundary Value Problems">Boundary Value Problems</button>
+              <button class="tag tag-btn" data-skill="Constrained Optimization">Constrained Optimization</button>
+              <button class="tag tag-btn" data-skill="Model Predictive Control">Model Predictive Control</button>
+              <button class="tag tag-btn" data-skill="Robust Control">Robust &amp; Adaptive Control</button>
+              <button class="tag tag-btn" data-skill="Safety-Critical">Geometric Obstacle Avoidance</button>
+              <button class="tag tag-btn" data-skill="Uncertainty Quantification">Uncertainty Quantification</button>
+              <button class="tag tag-btn" data-skill="Spacecraft GNC">Spacecraft GNC</button>
+            </div>
+          </div>
+          <div class="stack-group">
+            <div class="stack-label">Languages &amp; Libraries</div>
+            <div class="tags">
+              <button class="tag tag-btn" data-skill="C++">C++ (Eigen)</button>
+              <button class="tag tag-btn" data-skill="Python">Python</button>
+              <span class="tag">NumPy · SciPy</span>
+              <span class="tag">JAX</span>
+              <span class="tag">PyTorch</span>
+              <button class="tag tag-btn" data-skill="MATLAB">MATLAB</button>
+            </div>
+          </div>
+          <div class="stack-group">
+            <div class="stack-label">Engineering &amp; CI</div>
+            <div class="tags">
+              <button class="tag tag-btn" data-skill="Monte Carlo">Monte Carlo Validation</button>
+              <button class="tag tag-btn" data-skill="GitHub Actions">GitHub Actions</button>
+              <button class="tag tag-btn" data-skill="GitLab CI">GitLab CI</button>
+              <button class="tag tag-btn" data-skill="CI">Automated Benchmarking</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Background, Teaching & News -->
+    <section id="background">
+      <div class="sec-head">
+        <div>
+          <div class="sec-eyebrow">Track Record</div>
+          <h2>Background, Teaching &amp; Updates</h2>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="panel">
+          <div class="stack-label" style="margin-bottom:14px;">Education &amp; Research Timeline</div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-date">2023 – 2026</div>
+              <div>
+                <div class="tl-role">M.S. (Research) · Aerospace Engineering (GNC)</div>
+                <div class="tl-org">Indian Institute of Technology Madras · Chennai, India</div>
+                <div class="tl-note">Thesis: <em>Fuel-Efficient Free-Final-Time Guidance for Terrain-Avoided Precision Soft Landing</em>, supervised by Dr. Satadal Ghosh. Funded by ISRO/VSSC. Institute Research Award, 2026.</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date">2018 – 2022</div>
+              <div>
+                <div class="tl-role">B.Tech. · Electrical Engineering</div>
+                <div class="tl-org">Veer Surendra Sai University of Technology · Burla, India</div>
+                <div class="tl-note">Undergraduate foundation in electrical systems, signals, and control engineering.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack-label" style="margin:24px 0 12px;">Teaching Assistantships (IIT Madras)</div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-date">Jul–Nov 2025</div>
+              <div><div class="tl-role" style="font-size:0.95rem;">Low Speed Laboratory</div><div class="tl-note">Department of Aerospace Engineering</div></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date">Jan–May 2025</div>
+              <div><div class="tl-role" style="font-size:0.95rem;">Flight Dynamics</div><div class="tl-note">Department of Aerospace Engineering</div></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date">Jul–Nov 2024</div>
+              <div><div class="tl-role" style="font-size:0.95rem;">Introduction to Aerospace Engineering</div><div class="tl-note">Department of Aerospace Engineering</div></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <div class="stack-label" style="margin-bottom:14px;">News &amp; Milestones</div>
+          <div class="pub-list" style="gap:12px;">
+            <div class="news-item">
+              <div class="news-date">2026</div>
+              <div class="news-text">Received the Institute Research (IR) Award at IIT Madras for outstanding M.S. thesis research.</div>
+            </div>
+            <div class="news-item">
+              <div class="news-date">Jun 2026</div>
+              <div class="news-text">Completed M.S. (Research) in Aerospace Engineering at IIT Madras.</div>
+            </div>
+            <div class="news-item">
+              <div class="news-date">2026</div>
+              <div class="news-text">Paper published at MED 2026 (Ancona, Italy) on reference surface-following guidance for terrain-aware soft landing.</div>
+            </div>
+            <div class="news-item">
+              <div class="news-date">2026</div>
+              <div class="news-text">Journal manuscript on robust terrain-aware planetary landing guidance submitted to <em>Aerospace Science and Technology</em>.</div>
+            </div>
+            <div class="news-item">
+              <div class="news-date">Dec 2025</div>
+              <div class="news-text">Presented at IEEE CDC 2025 on free-final-time, fuel-efficient landing guidance with terrain avoidance.</div>
+            </div>
+            <div class="news-item">
+              <div class="news-date">Jul 2023</div>
+              <div class="news-text">Joined IIT Madras as an M.S. (Research) student.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Contact / Hire Me -->
+    <section id="contact">
+      <div class="hire-banner">
+        <div>
+          <h3>Looking for a control &amp; motion planning engineer?</h3>
+          <p>
+            Based in Bengaluru, India and open to full-time R&amp;D roles in Motion Planning, Trajectory
+            Optimization, Optimal Control, MPC, and Aerospace GNC/AOCS (India &amp; global relocation).
+          </p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="mailto:abhishekbarad403@gmail.com">✉ Email Me</a>
+          <button class="btn" id="copyEmailFooter">Copy Address</button>
+          <a class="btn" href="https://www.linkedin.com/in/abhishekbarad/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Abhishek Barad · Bengaluru, India · <a href="mailto:abhishekbarad403@gmail.com">abhishekbarad403@gmail.com</a></div>
+      <div><a href="https://github.com/raj-abhishek-barad" target="_blank" rel="noopener">github.com/raj-abhishek-barad</a> · Static HTML, CSS &amp; Canvas</div>
+    </footer>
+  </main>
+
+  <!-- Project Detail Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="proj-badge" id="modalBadge" style="display:inline-block;margin-bottom:8px;">Project</div>
+          <h3 class="proj-title" id="modalTitle" style="font-size:1.38rem;">Title</h3>
+        </div>
+        <button class="icon-btn" id="modalClose" aria-label="Close details">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
     </div>
-
   </div>
-</div>
-</section>
 
-<!-- ── FOOTER ────────────────────────────────────────────── -->
-<footer>
-  <div class="wrap">
-    <p>Abhishek Barad · Bengaluru, India · <a href="mailto:abhishekbarad403@gmail.com">email</a> · <a href="https://github.com/raj-abhishek-barad" target="_blank" rel="noreferrer">github</a></p>
-    <p style="margin-top:0.3rem;">Built with HTML &amp; CSS — no framework, no build step.</p>
-  </div>
-</footer>
+  <div class="toast" id="toast" role="status" aria-live="polite">Email copied to clipboard</div>
 
-<script>
-  const btn = document.getElementById('themeBtn');
-  const root = document.documentElement;
-  let saved = null;
-  try { saved = localStorage.getItem('theme'); } catch (e) {}
-  if (saved) {
-    root.setAttribute('data-theme', saved);
-    btn.textContent = saved === 'dark' ? '☾' : '☀';
-  }
-  btn.addEventListener('click', () => {
-    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    try { localStorage.setItem('theme', next); } catch (e) {}
-    btn.textContent = next === 'dark' ? '☾' : '☀';
-  });
-</script>
+  <script>
+    // -------- Data (strictly verified; zero excluded entities) --------
+    const PROJECTS = [
+      {
+        id: 'planetary-landing',
+        title: 'Terrain-Aware Free-Final-Time Planetary Soft Landing',
+        badge: 'ISRO / VSSC · M.S. Thesis',
+        year: '2023–2026',
+        cats: ['gnc', 'control', 'planning'],
+        summary: 'Formulated nonlinear, free-final-time optimal control laws using Pontryagin’s Maximum Principle (PMP) and virtual potential barriers to enforce geometric terrain clearance under bounded thrust.',
+        metric: 'Winner: IIT Madras Institute Research Award (2026)',
+        tags: ['Optimal Control', 'Trajectory Optimization', 'Constrained Optimization', 'Boundary Value Problems', 'Spacecraft GNC', 'Monte Carlo', 'C++', 'Python'],
+        links: [
+          { label: 'IEEE CDC 2025 ↗', url: 'https://ieeexplore.ieee.org/abstract/document/11313021' },
+          { label: 'DOI ↗', url: 'https://doi.org/10.1109/CDC57313.2025.11313021' },
+          { label: 'GitHub ↗', url: 'https://github.com/raj-abhishek-barad' }
+        ],
+        problem: 'Autonomous spacecraft landing in hazardous, cratered terrain must minimize propellant consumption while respecting thrust limits, terminal pinpoint accuracy, and terrain-avoidance constraints.',
+        method: 'Derived indirect optimal guidance via Pontryagin’s Maximum Principle with virtual potential barriers for smooth geometric clearance and free final time solved via numerical optimization.',
+        validation: 'Evaluated through large-scale Monte Carlo simulations under state and model uncertainty, measuring landing accuracy, fuel consumption, terrain clearance, and robustness.'
+      },
+      {
+        id: 'mc-ci-tooling',
+        title: 'Automated Benchmarking & Monte Carlo Validation',
+        badge: 'Simulation Tooling · CI',
+        year: '2024–2026',
+        cats: ['gnc', 'planning', 'control'],
+        summary: 'Built reproducible simulation pipelines and CI-driven regression tests to validate guidance laws across large-scale Monte Carlo sweeps under state and model uncertainty.',
+        metric: 'CI-driven regression testing · GitHub Actions & GitLab CI',
+        tags: ['Monte Carlo', 'CI', 'GitHub Actions', 'GitLab CI', 'Python', 'C++'],
+        links: [
+          { label: 'GitHub ↗', url: 'https://github.com/raj-abhishek-barad' }
+        ],
+        problem: 'Nonlinear optimal-control guidance laws can regress silently across solver tweaks, initial-condition perturbations, and actuator-limit edge cases if tested only on nominal trajectories.',
+        method: 'Automated headless benchmarking suites tracking landing accuracy, propellant usage, terrain clearance, and convergence rates across perturbed state/model distributions.',
+        validation: 'Integrated regression checks directly with GitHub Actions and GitLab CI so every algorithmic update is continuously verified before publication or deployment.'
+      },
+      {
+        id: 'surface-following',
+        title: 'Reference Surface-Following Precision Landing Guidance',
+        badge: 'MED 2026 · Ancona',
+        year: '2026',
+        cats: ['gnc', 'control'],
+        summary: 'Peer-reviewed guidance law enabling fuel-efficient spacecraft descent along a reference surface while maintaining guaranteed terrain separation and satisfying actuator limits.',
+        metric: 'Published at IEEE MED 2026 (Ancona, Italy)',
+        tags: ['Spacecraft GNC', 'Trajectory Optimization', 'MATLAB', 'Python'],
+        links: [
+          { label: 'IEEE Xplore ↗', url: 'https://ieeexplore.ieee.org/document/11598044' }
+        ],
+        problem: 'Steep terrain variations near landing zones require continuous clearance guarantees without sacrificing terminal descent efficiency.',
+        method: 'Constructed a reference surface-following optimal guidance formulation integrating geometric safety encoding with bounded control authority.',
+        validation: 'Demonstrated safe, fuel-efficient precision soft landing across challenging terrain profiles; co-authored with Dr. Satadal Ghosh and S. Swaminathan.'
+      },
+      {
+        id: 'robust-ast',
+        title: 'Proximity & Closing-Velocity Penalty Landing Guidance',
+        badge: 'Journal · Under Review',
+        year: '2026',
+        cats: ['gnc', 'control', 'planning'],
+        summary: 'Extended terrain-aware planetary landing guidance with proximity and closing-velocity-based penalty terms to strengthen safety margins under high-uncertainty descent conditions.',
+        metric: 'Under Review at Aerospace Science and Technology',
+        tags: ['Robust Control', 'Safety-Critical', 'Uncertainty Quantification', 'C++ (Eigen)'],
+        links: [
+          { label: 'Scholar ↗', url: 'https://scholar.google.com/citations?user=W1E9_5YAAAAJ&hl=en' }
+        ],
+        problem: 'Pure position-based barrier penalties can allow high closing velocities near hazard boundaries, leaving minimal margin for actuator lag or state estimation errors.',
+        method: 'Incorporated coupled proximity and closing-velocity penalties inside the optimal guidance framework to proactively decelerate and steer away from obstacles.',
+        validation: 'Benchmarked against baseline terrain-aware guidance formulations under perturbed initial states and model uncertainties.'
+      }
+    ];
 
-<script>
-/* ═══ Scroll animations ════════════════════════════════════
-   1. Content fades and rises into view as you scroll.
-   2. A lander flies a terrain-avoiding powered descent on the
-      side rail, tied to scroll position, and touches down on
-      the pad when you reach the bottom of the page.            */
-(function () {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const BIBTEX = {
+      cdc2025: `@inproceedings{barad2025fuel,
+  author={Barad, Abhishek and Ghosh, Satadal},
+  booktitle={IEEE Conference on Decision and Control (CDC)},
+  title={A Fuel-Efficient Free-Final-Time Guidance for Terrain-Avoided Precision Soft Landing of Spacecraft},
+  year={2025},
+  doi={10.1109/CDC57313.2025.11313021}
+}`,
+      med2026: `@inproceedings{barad2026reference,
+  author={Barad, Abhishek and Ghosh, Satadal and Swaminathan, S.},
+  booktitle={Mediterranean Conference on Control and Automation (MED)},
+  title={Reference Surface-Following Guidance for Fuel-Efficient Terrain-Aware Precision Soft Landing},
+  year={2026},
+  url={https://ieeexplore.ieee.org/document/11598044}
+}`
+    };
 
-  /* ── 1. Reveal on scroll ─────────────────────────────── */
-  const items = document.querySelectorAll('.reveal');
-  if (reduce || !('IntersectionObserver' in window)) {
-    items.forEach(el => el.classList.add('in'));
-  } else {
-    // stagger siblings inside lists / card groups
-    document.querySelectorAll('.news, .pubs, .chapters').forEach(group => {
-      [...group.children].forEach((el, i) => el.style.setProperty('--d', (i * 0.07) + 's'));
-    });
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    // -------- Render Projects --------
+    const projGrid = document.getElementById('projGrid');
+    let activeFilter = 'all';
+    let highlightedSkill = null;
+
+    function renderProjects() {
+      const list = activeFilter === 'all'
+        ? PROJECTS
+        : PROJECTS.filter(p => p.cats.includes(activeFilter));
+
+      projGrid.innerHTML = list.map(p => {
+        const isMatch = highlightedSkill && (
+          p.tags.some(t => t.toLowerCase().includes(highlightedSkill.toLowerCase())) ||
+          p.summary.toLowerCase().includes(highlightedSkill.toLowerCase())
+        );
+        return `
+        <article class="proj-card${isMatch ? ' highlight' : ''}" data-id="${p.id}">
+          <div class="proj-top">
+            <span class="proj-badge">${p.badge}</span>
+            <span class="proj-year">${p.year}</span>
+          </div>
+          <h3 class="proj-title">${p.title}</h3>
+          <p class="proj-desc">${p.summary}</p>
+          <div class="proj-metric">${p.metric}</div>
+          <div class="tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+          <div class="proj-links">
+            <button class="mini-link details-btn" data-id="${p.id}">Details &amp; Method</button>
+            ${p.links.map(l => `<a class="mini-link" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join('')}
+          </div>
+        </article>`;
+      }).join('');
+
+      projGrid.querySelectorAll('.details-btn').forEach(btn => {
+        btn.addEventListener('click', () => openModal(btn.dataset.id));
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    items.forEach(el => io.observe(el));
-  }
+    }
 
-  /* ── 2. Powered-descent rail ─────────────────────────── */
-  const rail = document.getElementById('descent');
-  const bar = document.getElementById('progress');
-  const flown = document.getElementById('trajFlown');
-  const lander = document.getElementById('lander');
-  const flame = document.getElementById('flame');
-  const tAlt = document.getElementById('tAlt'), tVel = document.getElementById('tVel'),
-        tStatus = document.getElementById('tStatus');
-  const L = flown.getTotalLength();
-  flown.style.strokeDasharray = L;
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        highlightedSkill = null;
+        document.querySelectorAll('.tag-btn').forEach(t => t.classList.remove('active'));
+        renderProjects();
+      });
+    });
 
-  // a few background stars
-  const stars = document.getElementById('stars');
-  [[14,30],[40,12],[70,48],[96,22],[30,80],[132,70],[8,140],[110,120],[62,150],[20,210]].forEach(([x,y], i) => {
-    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    c.setAttribute('cx', x); c.setAttribute('cy', y);
-    c.setAttribute('r', i % 3 ? 0.8 : 1.2);
-    c.setAttribute('fill', 'var(--muted)');
-    stars.appendChild(c);
-  });
+    // -------- Interactive Stack Skill Cross-Highlight --------
+    document.querySelectorAll('.tag-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const skill = btn.dataset.skill;
+        const already = btn.classList.contains('active');
+        document.querySelectorAll('.tag-btn').forEach(t => t.classList.remove('active'));
+        if (already) {
+          highlightedSkill = null;
+          renderProjects();
+          return;
+        }
+        btn.classList.add('active');
+        highlightedSkill = skill;
+        activeFilter = 'all';
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+        renderProjects();
+        document.getElementById('work').scrollIntoView({ behavior: 'smooth' });
+        showToast('Highlighting projects using: ' + skill);
+      });
+    });
 
-  let target = 0, p = 0, last = performance.now();
-  function readScroll() {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    target = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    rail.classList.toggle('show', window.scrollY > 40);
-  }
+    // -------- BibTeX Copy Buttons --------
+    document.querySelectorAll('.bib-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const bib = BIBTEX[btn.dataset.bib];
+        if (!bib) return;
+        copyText(bib, 'Copied BibTeX citation');
+      });
+    });
 
-  function render(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    p = reduce ? target : p + (target - p) * (1 - Math.exp(-dt * 7));   // smooth follow
+    // -------- Modal --------
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBadge = document.getElementById('modalBadge');
+    const modalBody = document.getElementById('modalBody');
 
-    bar.style.transform = `scaleX(${p})`;
-    flown.style.strokeDashoffset = L * (1 - p);
+    function openModal(id) {
+      const p = PROJECTS.find(x => x.id === id);
+      if (!p) return;
+      modalBadge.textContent = p.badge;
+      modalTitle.textContent = p.title;
+      modalBody.innerHTML = `
+        <p>${p.summary}</p>
+        <div class="modal-grid">
+          <div class="modal-box">
+            <h4>Problem</h4>
+            <p>${p.problem}</p>
+          </div>
+          <div class="modal-box">
+            <h4>Method</h4>
+            <p>${p.method}</p>
+          </div>
+        </div>
+        <div class="modal-box" style="margin-bottom:14px;">
+          <h4>Validation &amp; Outcome</h4>
+          <p>${p.validation}</p>
+        </div>
+        <div class="proj-links" style="padding-top:0;">
+          ${p.links.map(l => `<a class="btn" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join('')}
+        </div>
+      `;
+      modalBackdrop.classList.add('open');
+    }
 
-    // position + gentle attitude from path tangent
-    const s = p * L;
-    const pt = flown.getPointAtLength(s);
-    const ah = flown.getPointAtLength(Math.min(L, s + 2));
-    const bh = flown.getPointAtLength(Math.max(0, s - 2));
-    const tilt = Math.atan2(ah.x - bh.x, ah.y - bh.y) * -180 / Math.PI * 0.45;
-    const landed = p > 0.995;
-    lander.setAttribute('transform', `translate(${pt.x} ${pt.y - 3}) rotate(${landed ? 0 : tilt})`);
+    function closeModal() { modalBackdrop.classList.remove('open'); }
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
-    // thrust: throttles up through the braking phase near the ground, flickers
-    const throttle = landed ? 0 : 0.35 + 0.65 * Math.pow(p, 1.6);
-    const flick = 1 + 0.18 * Math.sin(now / 45) + 0.1 * Math.sin(now / 17);
-    const len = 6 + 12 * throttle * flick;
-    flame.setAttribute('points', `-3,6 3,6 0,${6 + len}`);
-    flame.style.opacity = landed ? 0 : 0.55 + 0.4 * throttle;
+    // -------- Theme Toggle --------
+    const themeBtn = document.getElementById('themeBtn');
+    const root = document.documentElement;
+    function setTheme(t) {
+      root.setAttribute('data-theme', t);
+      themeBtn.textContent = t === 'dark' ? '☾' : '☀';
+      try { localStorage.setItem('ab-theme', t); } catch (_) {}
+    }
+    try {
+      const saved = localStorage.getItem('ab-theme');
+      if (saved === 'light' || saved === 'dark') setTheme(saved);
+    } catch (_) {}
+    themeBtn.addEventListener('click', () => {
+      setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
 
-    // telemetry
-    const alt = Math.round(2000 * Math.pow(1 - p, 1.15));
-    const vel = landed ? 0 : (-(1.5 + 58 * Math.pow(1 - p, 0.7))).toFixed(1);
-    tAlt.textContent = alt;
-    tVel.textContent = landed ? '0.0' : vel;
-    tStatus.innerHTML = landed ? '<span class="ok">TOUCHDOWN ✓</span>'
-                      : p > 0.8 ? 'TERMINAL DESCENT' : p > 0.3 ? 'TERRAIN AVOIDANCE' : 'POWERED DESCENT';
+    // -------- Mobile Menu --------
+    const menuBtn = document.getElementById('menuBtn');
+    const navLinks = document.getElementById('navLinks');
+    menuBtn.addEventListener('click', () => navLinks.classList.toggle('open'));
+    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
 
-    requestAnimationFrame(render);
-  }
-  window.addEventListener('scroll', readScroll, { passive: true });
-  window.addEventListener('resize', readScroll);
-  readScroll();
-  requestAnimationFrame(render);
-})();
-</script>
+    // -------- Copy Email + Toast --------
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2300);
+    }
+    function copyText(text, msg) {
+      const done = () => showToast(msg);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+    function copyEmail() {
+      const email = 'abhishekbarad403@gmail.com';
+      copyText(email, 'Copied: ' + email);
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+    document.getElementById('copyEmailHero').addEventListener('click', copyEmail);
+    document.getElementById('copyEmailFooter').addEventListener('click', copyEmail);
+
+    // -------- Interactive Powered Descent Canvas --------
+    const canvas = document.getElementById('descentCanvas');
+    const ctx = canvas.getContext('2d');
+    const telAlt = document.getElementById('telAlt');
+    const telVel = document.getElementById('telVel');
+    const telClr = document.getElementById('telClr');
+    const simPhase = document.getElementById('simPhase');
+    const mcToggleBtn = document.getElementById('mcToggleBtn');
+    const obsToggleBtn = document.getElementById('obsToggleBtn');
+    const vecToggleBtn = document.getElementById('vecToggleBtn');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const speedBtn = document.getElementById('speedBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const descentBarFill = document.getElementById('descentBarFill');
+    const canvasHint = document.getElementById('canvasHint');
+
+    let showMC = true;
+    let showObs = true;
+    let showVec = true;
+    let isPlaying = true;
+    let speedMult = 1;
+    let ridgeX = 0.44;
+    let ridgeH = 0.34;
+    let dragging = false;
+    let progress = 0;
+    let rafId = null;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function terrainY(nx, h) {
+      const base = h - 22;
+      if (!showObs) return base - Math.sin(nx * 6) * 2.5;
+      const ridge = Math.exp(-Math.pow((nx - ridgeX) / 0.11, 2)) * (h * ridgeH);
+      const bump = Math.exp(-Math.pow((nx - 0.19) / 0.075, 2)) * (h * 0.07);
+      return base - ridge - bump;
+    }
+
+    function cubicBezier(p0, p1, p2, p3, t) {
+      const u = 1 - t;
+      return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+    }
+
+    function getTrajectoryPoint(t, w, h, offset = 0) {
+      const sx = 34 + offset * 0.6;
+      const sy = 28 + offset * 0.3;
+      const tx = w - 42;
+      const ty = h - 22;
+
+      const clearanceBoost = showObs ? Math.min(0.28, ridgeH * 0.62) : 0;
+      const c1x = w * Math.max(0.20, Math.min(0.45, ridgeX - 0.12));
+      const c1y = showObs ? Math.max(10, h * (0.28 - clearanceBoost)) : h * 0.30;
+      const c2x = w * Math.max(0.55, Math.min(0.84, ridgeX + 0.28));
+      const c2y = showObs ? Math.max(14, h * (0.36 - clearanceBoost * 0.72)) : h * 0.60;
+
+      const x = cubicBezier(sx, c1x + offset * 0.35, c2x + offset * 0.12, tx, t);
+      const y = cubicBezier(sy, c1y + offset * 0.25, c2y + offset * 0.1, ty, t);
+      return { x, y };
+    }
+
+    function drawFrame() {
+      const w = canvas.getBoundingClientRect().width;
+      const h = canvas.getBoundingClientRect().height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle horizon grid
+      ctx.strokeStyle = 'rgba(124, 164, 212, 0.10)';
+      ctx.lineWidth = 1;
+      for (let gx = 40; gx < w; gx += 48) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 36; gy < h; gy += 36) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      // Monte Carlo dispersion fan
+      if (showMC) {
+        const offsets = [-36, -24, -14, -6, 6, 14, 24, 34];
+        offsets.forEach(off => {
+          ctx.beginPath();
+          for (let i = 0; i <= 50; i++) {
+            const pt = getTrajectoryPoint(i / 50, w, h, off);
+            if (i === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.strokeStyle = 'rgba(124, 164, 212, 0.18)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        });
+      }
+
+      // Terrain silhouette
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 4) {
+        ctx.lineTo(x, terrainY(x / w, h));
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(201, 174, 116, 0.12)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(201, 174, 116, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Target landing pad
+      const padX = w - 42;
+      const padY = h - 22;
+      ctx.strokeStyle = '#58c28c';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(padX - 16, padY);
+      ctx.lineTo(padX + 16, padY);
+      ctx.stroke();
+
+      // Nominal planned path (dashed)
+      ctx.beginPath();
+      ctx.setLineDash([4, 4]);
+      for (let i = 0; i <= 60; i++) {
+        const pt = getTrajectoryPoint(i / 60, w, h, 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = 'rgba(124, 164, 212, 0.45)';
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Active flown path
+      const steps = Math.max(1, Math.floor(progress * 80));
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / 80);
+        const pt = getTrajectoryPoint(t, w, h, 0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = '#7ca4d4';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Draggable ridge handle dot
+      if (showObs) {
+        const hx = ridgeX * w;
+        const hy = terrainY(ridgeX, h);
+        ctx.beginPath();
+        ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+        ctx.fillStyle = dragging ? '#f2c46d' : 'rgba(201, 174, 116, 0.9)';
+        ctx.fill();
+        ctx.strokeStyle = '#080a0d';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Thrust vector arrows along optimal path
+      if (showVec) {
+        const marks = [0.18, 0.34, 0.50, 0.66, 0.82];
+        marks.forEach(mt => {
+          const pA = getTrajectoryPoint(mt, w, h, 0);
+          const pB = getTrajectoryPoint(Math.min(1, mt + 0.02), w, h, 0);
+          const dx = pB.x - pA.x;
+          const dy = pB.y - pA.y;
+          const mag = Math.hypot(dx, dy) || 1;
+          // Retro-deceleration vector angled opposite velocity + upward gravity comp
+          const vx = -(dx / mag) * 14;
+          const vy = -(dy / mag) * 10 - 11;
+          ctx.strokeStyle = 'rgba(242, 196, 109, 0.68)';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pA.x + vx, pA.y + vy);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(pA.x + vx, pA.y + vy, 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(242, 196, 109, 0.85)';
+          ctx.fill();
+        });
+      }
+
+      // Lander craft + thrust plume
+      const cur = getTrajectoryPoint(progress, w, h, 0);
+      if (progress < 0.99) {
+        const plumeLen = 10 + Math.sin(progress * 90) * 3;
+        const grad = ctx.createLinearGradient(cur.x, cur.y, cur.x - 4, cur.y + plumeLen);
+        grad.addColorStop(0, '#f2c46d');
+        grad.addColorStop(1, 'rgba(242, 196, 109, 0)');
+        ctx.beginPath();
+        ctx.moveTo(cur.x - 3, cur.y + 3);
+        ctx.lineTo(cur.x + 3, cur.y + 3);
+        ctx.lineTo(cur.x, cur.y + plumeLen + 4);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(cur.x, cur.y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#f2f5f9';
+      ctx.fill();
+      ctx.strokeStyle = '#7ca4d4';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Telemetry readout
+      const alt = Math.max(0, Math.round(2000 * Math.pow(1 - progress, 1.35)));
+      const vel = -Math.max(0.4, 59.5 * (1 - progress * 0.99)).toFixed(1);
+      const tY = terrainY(cur.x / w, h);
+      const clearancePx = Math.max(0, tY - cur.y);
+
+      telAlt.textContent = alt + ' m';
+      telVel.textContent = vel + ' m/s';
+      telClr.textContent = progress >= 0.99 ? 'TOUCHDOWN' : (clearancePx > 14 ? 'SAFE' : 'MARGIN');
+      simPhase.textContent = progress < 0.15 ? 'APPROACH' : (progress < 0.85 ? 'POWERED DESCENT' : (progress < 0.99 ? 'TERMINAL PHASE' : 'PINPOINT LANDED'));
+      descentBarFill.style.width = Math.round(progress * 100) + '%';
+    }
+
+    function tick() {
+      if (isPlaying) {
+        progress += 0.0042 * speedMult;
+        if (progress >= 1.15) progress = 0;
+      }
+      const clamped = Math.min(1, progress);
+      const saved = progress;
+      progress = clamped;
+      drawFrame();
+      progress = saved;
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function startSim() {
+      if (rafId) cancelAnimationFrame(rafId);
+      resizeCanvas();
+      tick();
+    }
+
+    // Drag hazard ridge directly on canvas
+    function updateRidgeFromEvent(e) {
+      const rect = canvas.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
+      const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
+      ridgeX = Math.max(0.26, Math.min(0.72, nx));
+      ridgeH = Math.max(0.08, Math.min(0.56, 1 - ny - 0.10));
+      canvasHint.textContent = `Ridge: ${(ridgeX * 100).toFixed(0)}% · h=${(ridgeH * 100).toFixed(0)}%`;
+    }
+    canvas.addEventListener('pointerdown', e => {
+      if (!showObs) return;
+      dragging = true;
+      canvas.classList.add('dragging');
+      canvas.setPointerCapture(e.pointerId);
+      updateRidgeFromEvent(e);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      updateRidgeFromEvent(e);
+    });
+    function stopDrag() {
+      dragging = false;
+      canvas.classList.remove('dragging');
+    }
+    canvas.addEventListener('pointerup', stopDrag);
+    canvas.addEventListener('pointercancel', stopDrag);
+
+    playPauseBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      playPauseBtn.textContent = isPlaying ? '❚❚ Pause' : '▶ Play';
+      playPauseBtn.classList.toggle('active', !isPlaying);
+    });
+    speedBtn.addEventListener('click', () => {
+      speedMult = speedMult === 1 ? 2 : 1;
+      speedBtn.textContent = speedMult + '× Speed';
+      speedBtn.classList.toggle('active', speedMult === 2);
+    });
+    replayBtn.addEventListener('click', () => {
+      progress = 0;
+      if (!isPlaying) { isPlaying = true; playPauseBtn.textContent = '❚❚ Pause'; playPauseBtn.classList.remove('active'); }
+    });
+    mcToggleBtn.addEventListener('click', () => {
+      showMC = !showMC;
+      mcToggleBtn.classList.toggle('active', showMC);
+    });
+    vecToggleBtn.addEventListener('click', () => {
+      showVec = !showVec;
+      vecToggleBtn.classList.toggle('active', showVec);
+    });
+    obsToggleBtn.addEventListener('click', () => {
+      showObs = !showObs;
+      obsToggleBtn.classList.toggle('active', showObs);
+      canvasHint.style.display = showObs ? 'block' : 'none';
+    });
+
+    // -------- Scroll Progress & Active Nav Scroll-Spy --------
+    const scrollProgress = document.getElementById('scrollProgress');
+    const navAnchors = Array.from(document.querySelectorAll('#navLinks a'));
+    const sections = navAnchors.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    window.addEventListener('scroll', () => {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+      scrollProgress.style.width = pct + '%';
+      let current = sections[0];
+      sections.forEach(sec => {
+        if (window.scrollY + 140 >= sec.offsetTop) current = sec;
+      });
+      navAnchors.forEach(a => a.classList.toggle('active', current && a.getAttribute('href') === '#' + current.id));
+    }, { passive: true });
+
+    window.addEventListener('resize', () => { resizeCanvas(); drawFrame(); });
+
+    renderProjects();
+    startSim();
+  </script>
 </body>
 </html>
