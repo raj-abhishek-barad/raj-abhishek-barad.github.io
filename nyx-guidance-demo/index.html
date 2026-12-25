@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nyx Moon / Huracan 15 kN Powered-Descent Sandbox — Abhishek Barad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --bg-panel: #11151d;
+      --bg-elev: #171c26;
+      --border: #252c3a;
+      --border-strong: #353f52;
+      --text: #d5dae3;
+      --text-strong: #f4f7fb;
+      --muted: #8490a3;
+      --accent: #7ca4d4;
+      --accent-soft: rgba(124, 164, 212, 0.14);
+      --gold: #c9ae74;
+      --gold-soft: rgba(201, 174, 116, 0.14);
+      --green: #58c28c;
+      --green-soft: rgba(88, 194, 140, 0.14);
+      --danger: #e06c75;
+      --danger-soft: rgba(224, 108, 117, 0.14);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: 'Lora', Georgia, serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font-family: inherit; cursor: pointer; background: none; border: none; color: inherit; }
+
+    /* Top Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 12, 16, 0.88);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .hdr-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title-group h1 {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-strong);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(201, 174, 116, 0.35);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .hdr-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text-strong);
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); background: #1d2432; text-decoration: none; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0a0c10;
+      font-weight: 600;
+    }
+    .btn-primary:hover { filter: brightness(1.08); background: var(--accent); }
+    .btn-gold {
+      background: var(--gold-soft);
+      border-color: rgba(201, 174, 116, 0.45);
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .btn-gold:hover { background: rgba(201, 174, 116, 0.22); border-color: var(--gold); }
+
+    /* Main Grid */
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 16px 20px 32px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .panel-title {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Controls Sidebar */
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .preset-btn {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      padding: 7px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .preset-btn:hover { color: var(--text-strong); border-color: var(--border-strong); }
+    .preset-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: rgba(124, 164, 212, 0.55);
+      font-weight: 600;
+    }
+
+    .control {
+      margin-bottom: 12px;
+    }
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 5px;
+    }
+    .control-label { color: var(--text); }
+    .control-val { font-family: var(--mono); color: var(--gold); font-weight: 500; font-size: 0.76rem; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 4px;
+      background: var(--border-strong);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .toggle-btn {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .toggle-btn.active {
+      color: var(--green);
+      background: var(--green-soft);
+      border-color: rgba(88, 194, 140, 0.45);
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .action-stack .btn { justify-content: center; border-radius: var(--radius-sm); padding: 9px 12px; }
+
+    /* Right Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* KPI Metrics Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .kpi {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 0.63rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+    .kpi-val.ok { color: var(--green); }
+    .kpi-val.warn { color: var(--gold); }
+    .kpi-val.bad { color: var(--danger); }
+    .kpi-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Main Trajectory Canvas */
+    .canvas-card {
+      padding: 14px;
+    }
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .playback {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+    }
+    .mini-btn:hover { border-color: var(--accent); color: var(--text-strong); }
+    .mini-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .sim-wrap {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #07090d;
+    }
+    canvas#trajCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas#trajCanvas.dragging { cursor: grabbing; }
+    .overlay-hint {
+      position: absolute;
+      top: 10px; left: 10px;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      color: rgba(213, 218, 226, 0.85);
+      background: rgba(7, 9, 13, 0.78);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 9px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+
+    /* Bottom Dual Plots */
+    .plots-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .plot-box {
+      position: relative;
+      width: 100%;
+      height: 195px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #07090d;
+      overflow: hidden;
+    }
+    .plot-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* MC Summary Banner */
+    .mc-banner {
+      display: none;
+      background: var(--bg-elev);
+      border: 1px solid rgba(124, 164, 212, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+    .mc-banner.visible { display: grid; }
+
+    /* Collapsible Equations */
+    details.eq-drawer {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+    }
+    details.eq-drawer summary {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--accent);
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      user-select: none;
+    }
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 0.8rem;
+    }
+    .eq-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .eq-card h4 {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+    .eq-code {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: var(--text-strong);
+      background: rgba(0, 0, 0, 0.3);
+      padding: 6px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      overflow-x: auto;
+    }
+
+    footer {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 20px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    @media (max-width: 1060px) {
+      .shell { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .plots-grid { grid-template-columns: 1fr; }
+      .eq-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .mc-banner { grid-template-columns: repeat(2, 1fr); }
+      .sim-wrap { height: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-inner">
+      <div class="title-group">
+        <h1>
+          Nyx Moon / Huracan 15 kN Powered-Descent Sandbox
+          <span class="badge">Real-Time RK4 · 2D Planar</span>
+        </h1>
+        <div class="subtitle">Free-final-time ZEM/ZEV optimal feedback guidance + virtual potential barrier over draggable terrain · Built by Abhishek Barad</div>
+      </div>
+      <div class="hdr-actions">
+        <a class="btn" href="https://raj-abhishek-barad.github.io/" target="_blank" rel="noopener">← Main Portfolio</a>
+        <a class="btn" href="https://ieeexplore.ieee.org/abstract/document/11313021" target="_blank" rel="noopener">CDC ’25 Paper ↗</a>
+        <a class="btn btn-primary" href="mailto:abhishekbarad403@gmail.com?subject=GNC%20%2F%20Trajectory%20Optimization%20Chat%20%E2%80%94%20Nyx%20Sandbox">Chat / Refer ✉</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Left Controls -->
+    <aside class="panel" aria-label="Simulation parameters">
+      <div class="panel-title">
+        <span>Mission Presets</span>
+        <span id="twrReadout" style="color:var(--green);">TWR 3.30</span>
+      </div>
+      <div class="preset-row">
+        <button class="preset-btn active" data-preset="moon">Nyx Moon</button>
+        <button class="preset-btn" data-preset="mars">Mars</button>
+        <button class="preset-btn" data-preset="earth">Hopper</button>
+      </div>
+
+      <div class="control">
+        <div class="control-top">
+          <span class="control-label">Gravity (g)</span>
+          <span class="control-val" id="valG">1.62 m/s²</span>
+        </div>
+        <input type="range" id="slG" min="1.2" max="9.81" step="0.01" value="1.62" />
+      </div>
+
+      <div class="control">
+        <div class="control-top">
+          <span class="control-label">Max Thrust (T_max)</span>
+          <span class="control-val" id="valTmax">15.0 kN</span>
+        </div>
+        <input type="range" id="slTmax" min="8" max="28" step="0.5" value="15" />
+      </div>
+
+      <div class="control">
+        <div class="control-top">
+          <span class="control-label">Throttle Floor</span>
+          <span class="control-val" id="valTmin">25% (3.8 kN)</span>
+        </div>
+        <input type="range" id="slTmin" min="10" max="60" step="1" value="25" />
+      </div>
+
+      <div class="control">
+        <div class="control-top">
+          <span class="control-label">Initial Mass (m₀)</span>
+          <span class="control-val" id="valMass">2,800 kg</span>
+        </div>
+        <input type="range" id="slMass" min="800" max="4500" step="50" value="2800" />
+      </div>
+
+      <div class="control">
+        <div class="control-top">
+          <span class="control-label">Specific Impulse (I_sp)</span>
+          <span class="control-val" id="valIsp">340 s</span>
+        </div>
+        <input type="range" id="slIsp" min="280" max="380" step="2" value="340" />
+      </div>
+
+      <div class="divider"></div>
+      <div class="panel-title"><span>Initial Approach State</span></div>
+
+      <div class="control">
+        <div class="control-top">
+          <span class="control-label">Initial Downrange (x₀)</span>
+          <span class="control-val" id="valX0">-1,100 m</span>
+        </div>
+        <input type="range" id="slX0" min="-1600" max="-200" step="20" value="-1100" />
+      </div>
+
+      <div class="control">
+        <div class="control-top">
+          <span class="control-label">Initial Altitude (z₀)</span>
+          <span class="control-val" id="valZ0">680 m</span>
+        </div>
+        <input type="range" id="slZ0" min="180" max="1100" step="10" value="680" />
+      </div>
+
+      <div class="control">
+        <div class="control-top">
+          <span class="control-label">Barrier Clearance Gain</span>
+          <span class="control-val" id="valGain">1.0×</span>
+        </div>
+        <input type="range" id="slGain" min="0.2" max="2.5" step="0.1" value="1.0" />
+      </div>
+
+      <div class="divider"></div>
+      <div class="toggle-grid">
+        <button class="toggle-btn active" id="btnHazard">Hazard Ridge: ON</button>
+        <button class="toggle-btn active" id="btnVectors">Thrust Vec: ON</button>
+      </div>
+
+      <div class="action-stack">
+        <button class="btn btn-gold" id="btnRunMC">✦ Run 100-Case Monte Carlo</button>
+        <button class="btn" id="btnClearMC">Clear Dispersion Fan</button>
+        <button class="btn" id="btnReset">↺ Reset Defaults</button>
+      </div>
+    </aside>
+
+    <!-- Right Workspace -->
+    <div class="workspace">
+      <!-- KPI Strip -->
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Touchdown Error</div>
+          <div class="kpi-val ok" id="kpiMiss">0.0 m</div>
+          <div class="kpi-sub">Target pad (0, 0)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Landing Speed</div>
+          <div class="kpi-val ok" id="kpiVel">0.0 m/s</div>
+          <div class="kpi-sub">Nominal target &lt; 3 m/s</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Flight Time (t_f)</div>
+          <div class="kpi-val" id="kpiTf">0.0 s</div>
+          <div class="kpi-sub">Free-final-time solved</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Fuel Used (Δm)</div>
+          <div class="kpi-val warn" id="kpiFuel">0 kg</div>
+          <div class="kpi-sub" id="kpiFuelPct">0.0% of m₀</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Min Clearance</div>
+          <div class="kpi-val ok" id="kpiClr">0 m</div>
+          <div class="kpi-sub" id="kpiStatus">SAFE</div>
+        </div>
+      </div>
+
+      <!-- Monte Carlo Results Banner -->
+      <div class="mc-banner" id="mcBanner" aria-live="polite">
+        <div>
+          <div class="kpi-label">MC 100-Case Success</div>
+          <div class="kpi-val ok" id="mcSuccess">100%</div>
+          <div class="kpi-sub" id="mcRuntime">Computed in 0 ms</div>
+        </div>
+        <div>
+          <div class="kpi-label">95th-Pct Miss</div>
+          <div class="kpi-val" id="mcP95">0.0 m</div>
+          <div class="kpi-sub">Position dispersion</div>
+        </div>
+        <div>
+          <div class="kpi-label">Max Touchdown Speed</div>
+          <div class="kpi-val" id="mcMaxV">0.0 m/s</div>
+          <div class="kpi-sub">Worst dispersed case</div>
+        </div>
+        <div>
+          <div class="kpi-label">Worst Clearance</div>
+          <div class="kpi-val" id="mcMinClr">0.0 m</div>
+          <div class="kpi-sub">±60 m pos, ±4 m/s vel, ±4% m₀</div>
+        </div>
+      </div>
+
+      <!-- Main Trajectory Canvas -->
+      <section class="panel canvas-card">
+        <div class="canvas-toolbar">
+          <div class="panel-title" style="margin:0;">2D Powered-Descent Trajectory · Drag Gold Ridge Handle to Reshape Hazard</div>
+          <div class="playback">
+            <button class="mini-btn" id="btnPlay">❚❚ Pause</button>
+            <button class="mini-btn" id="btnReplay">↻ Replay</button>
+            <span class="mini-btn" id="liveReadout" style="cursor:default;color:var(--gold);">t = 0.0 s</span>
+          </div>
+        </div>
+        <div class="sim-wrap">
+          <canvas id="trajCanvas"></canvas>
+          <div class="overlay-hint" id="ridgeHint">Ridge: x = -520 m · h = 230 m</div>
+        </div>
+        <div class="legend-bar">
+          <span class="leg-item"><span class="swatch" style="background:#7ca4d4;"></span>Nominal RK4 Path</span>
+          <span class="leg-item"><span class="swatch" style="background:#58c28c;"></span>Safe MC Case</span>
+          <span class="leg-item"><span class="swatch" style="background:#e06c75;"></span>Violated MC Case</span>
+          <span class="leg-item"><span class="swatch" style="background:#f2c46d;"></span>Thrust Vector T(t)</span>
+          <span class="leg-item"><span class="swatch" style="background:#c9ae74;"></span>Terrain &amp; Hazard Ridge</span>
+        </div>
+      </section>
+
+      <!-- Dual Synced Plots -->
+      <div class="plots-grid">
+        <section class="panel" style="padding:12px 14px;">
+          <div class="panel-title" style="margin-bottom:8px;">
+            <span>Thrust Magnitude T(t) vs. Time</span>
+            <span id="satReadout" style="color:var(--muted);">T_min / T_max limits</span>
+          </div>
+          <div class="plot-box">
+            <canvas id="thrustCanvas"></canvas>
+          </div>
+        </section>
+        <section class="panel" style="padding:12px 14px;">
+          <div class="panel-title" style="margin-bottom:8px;">
+            <span>Terrain Clearance &amp; Descent Speed</span>
+            <span style="color:var(--muted);">Blue: Clearance (m) · Gold: |v| (m/s)</span>
+          </div>
+          <div class="plot-box">
+            <canvas id="clrCanvas"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- Collapsible Equations & Honesty Note -->
+      <details class="eq-drawer">
+        <summary>Equations, Solver &amp; Model Assumptions (click to expand)</summary>
+        <div class="eq-grid">
+          <div class="eq-card">
+            <h4>2D Planar Dynamics (RK4)</h4>
+            <div class="eq-code">ẋ = vₓ,  ż = v_z<br/>v̇ₓ = a_cx,  v̇_z = a_cz − g<br/>ṁ = −‖T‖ / (I_sp · g₀)</div>
+            <p style="color:var(--muted);margin:0;">Integrated with fixed-step 4th-order Runge–Kutta (Δt = 0.08 s) and hard magnitude saturation T_min ≤ ‖T‖ ≤ T_max.</p>
+          </div>
+          <div class="eq-card">
+            <h4>Free-Final-Time ZEM/ZEV</h4>
+            <div class="eq-code">a_zem = 6/t_go² · ZEM − 2/t_go · ZEV<br/>ZEM = r_f − (r + v·t_go + ½g·t_go²)<br/>ZEV = v_f − (v + g·t_go)</div>
+            <p style="color:var(--muted);margin:0;">Optimal t_go is selected by scanning candidate flight times to balance propellant cost against actuator saturation.</p>
+          </div>
+          <div class="eq-card">
+            <h4>Virtual Potential Barrier</h4>
+            <div class="eq-code">d(x,z) = z − (h_terr(x) + d_safe)<br/>a_bar ∝ (1/d − 1/d_inf) · ∇d / d²</div>
+            <p style="color:var(--muted);margin:0;">Smoothly vaults the hazard ridge during approach. For the full indirect Pontryagin’s Maximum Principle (PMP) BVP formulation, see my <a href="https://ieeexplore.ieee.org/abstract/document/11313021" target="_blank" rel="noopener">IEEE CDC 2025</a> &amp; <a href="https://ieeexplore.ieee.org/document/11598044" target="_blank" rel="noopener">MED 2026</a> papers.</p>
+          </div>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <footer>
+    <div>Independent conceptual sandbox built with publicly reported specifications (15 kN throttleable methalox class, lunar gravity) — not affiliated with The Exploration Company.</div>
+    <div>Abhishek Barad · IIT Madras M.S. (2026 IR Award) · <a href="mailto:abhishekbarad403@gmail.com">abhishekbarad403@gmail.com</a></div>
+  </footer>
+
+  <script>
+    // -------- Presets & State --------
+    const G0 = 9.80665;
+    const PRESETS = {
+      moon: {
+        g: 1.62, tmax: 15, tminPct: 25, mass: 2800, isp: 340,
+        x0: -1100, z0: 680, vx0: 42, vz0: -26,
+        ridgeX: -520, ridgeH: 230, ridgeSigma: 130, gain: 1.0
+      },
+      mars: {
+        g: 3.71, tmax: 15, tminPct: 20, mass: 1800, isp: 335,
+        x0: -750, z0: 520, vx0: 28, vz0: -18,
+        ridgeX: -360, ridgeH: 165, ridgeSigma: 95, gain: 1.0
+      },
+      earth: {
+        g: 9.81, tmax: 15, tminPct: 20, mass: 900, isp: 310,
+        x0: -220, z0: 260, vx0: 14, vz0: -6,
+        ridgeX: -105, ridgeH: 62, ridgeSigma: 34, gain: 1.0
+      }
+    };
+
+    const state = {
+      ...PRESETS.moon,
+      preset: 'moon',
+      showHazard: true,
+      showVectors: true,
+      playing: true,
+      animIdx: 0,
+      nom: null,
+      mcRuns: []
+    };
+
+    // -------- DOM Elements --------
+    const el = id => document.getElementById(id);
+    const trajCanvas = el('trajCanvas');
+    const thrustCanvas = el('thrustCanvas');
+    const clrCanvas = el('clrCanvas');
+    const tCtx = trajCanvas.getContext('2d');
+    const thCtx = thrustCanvas.getContext('2d');
+    const cCtx = clrCanvas.getContext('2d');
+
+    // -------- Physics Helpers --------
+    function terrainHeight(x, p) {
+      if (!p.showHazard) return 0;
+      const dx = x - p.ridgeX;
+      // Keep pad vicinity near x=0 cleanly flat
+      const padFade = Math.min(1, Math.max(0, (Math.abs(x) - 35) / 85));
+      const gauss = p.ridgeH * Math.exp(-(dx * dx) / (2 * p.ridgeSigma * p.ridgeSigma));
+      return gauss * padFade;
+    }
+
+    function terrainSlope(x, p) {
+      if (!p.showHazard) return 0;
+      const eps = 2.0;
+      return (terrainHeight(x + eps, p) - terrainHeight(x - eps, p)) / (2 * eps);
+    }
+
+    function zemZevAccel(s, tgo, p, targetTgoMode) {
+      const { x, z, vx, vz, m } = s;
+      const tg = Math.max(tgo, 0.12);
+      // ZEM/ZEV targeting pad (0, 0) with zero terminal velocity
+      const zemX = -(x + vx * tg);
+      const zemZ = -(z + vz * tg - 0.5 * p.g * tg * tg);
+      const zevX = -vx;
+      const zevZ = -(vz - p.g * tg);
+
+      let ax = (6 / (tg * tg)) * zemX - (2 / tg) * zevX;
+      let az = (6 / (tg * tg)) * zemZ - (2 / tg) * zevZ;
+
+      // Virtual potential barrier over terrain ridge
+      if (p.showHazard && x < -40 && z > 2) {
+        const hT = terrainHeight(x, p);
+        const slope = terrainSlope(x, p);
+        const dSafe = Math.max(16, 0.045 * Math.abs(p.x0));
+        const dInf = Math.max(95, 0.16 * Math.abs(p.x0));
+        const d = z - (hT + dSafe);
+        if (d < dInf) {
+          const dCl = Math.max(d, 6);
+          const mag = p.gain * (p.tmax * 1000 / m) * 0.45 *
+            Math.pow((dInf - dCl) / dInf, 2) * (1.15);
+          // Unit normal pointing away from terrain surface
+          const normLen = Math.hypot(-slope, 1) || 1;
+          const nx = -slope / normLen;
+          const nz = 1 / normLen;
+          // Extra lift bias if approaching windward face
+          const approachBias = (vx > 0 && slope > 0.05) ? 1.25 : 0.85;
+          ax += mag * nx * 0.65 * approachBias;
+          az += mag * nz * 1.15 * approachBias;
+        }
+      }
+
+      // Convert desired inertial accel to thrust command & saturate
+      const Tmax = p.tmax * 1000;
+      const Tmin = Tmax * (p.tminPct / 100);
+      let Tx = m * ax;
+      let Tz = m * az;
+      let Tmag = Math.hypot(Tx, Tz);
+      let sat = false;
+      if (Tmag > Tmax) {
+        const sc = Tmax / Tmag;
+        Tx *= sc; Tz *= sc; Tmag = Tmax; sat = true;
+      } else if (Tmag < Tmin && Tmag > 1e-3 && !targetTgoMode) {
+        const sc = Tmin / Tmag;
+        Tx *= sc; Tz *= sc; Tmag = Tmin; sat = true;
+      } else if (Tmag <= 1e-3 && !targetTgoMode) {
+        Tz = Tmin; Tmag = Tmin; sat = true;
+      }
+      return { ax: Tx / m, az: Tz / m, Tx, Tz, Tmag, sat };
+    }
+
+    function selectOptimalTgo(s0, p) {
+      // Heuristic range for free-final-time scan
+      const dist = Math.hypot(s0.x, s0.z);
+      const amax = (p.tmax * 1000) / s0.m;
+      const tLow = Math.max(8, Math.sqrt(2 * dist / Math.max(amax, 1.5)) * 0.9);
+      const tHigh = Math.max(tLow + 18, Math.min(140, (dist / Math.max(p.g, 1.4)) * 0.65 + 22));
+      let bestTf = (tLow + tHigh) * 0.45;
+      let bestCost = Infinity;
+
+      const steps = 14;
+      for (let i = 0; i <= steps; i++) {
+        const tf = tLow + (i / steps) * (tHigh - tLow);
+        const sim = simulate(s0, p, tf, false, 0.35);
+        const missPenalty = sim.miss * 12.0;
+        const velPenalty = sim.landSpeed * 55.0;
+        const clrPenalty = sim.minClr < 0 ? 5000 + Math.abs(sim.minClr) * 40 : 0;
+        const cost = sim.fuelUsed + missPenalty + velPenalty + clrPenalty;
+        if (cost < bestCost) {
+          bestCost = cost;
+          bestTf = tf;
+        }
+      }
+      return bestTf;
+    }
+
+    function simulate(s0, p, tfOverride = null, recordFull = true, dtOverride = null) {
+      const tf = tfOverride !== null ? tfOverride : selectOptimalTgo(s0, p);
+      const dt = dtOverride !== null ? dtOverride : Math.max(0.08, tf / 280);
+      const maxSteps = Math.ceil((tf + 10) / dt);
+      let s = { ...s0 };
+      let t = 0;
+      let minClr = Infinity;
+      let maxT = 0;
+      let satCount = 0;
+      const traj = [];
+
+      const deriv = (st, remT) => {
+        const u = zemZevAccel(st, remT, p, false);
+        const dm = -u.Tmag / (p.isp * G0);
+        return {
+          dx: st.vx,
+          dz: st.vz,
+          dvx: u.ax,
+          dvz: u.az - p.g,
+          dm,
+          u
+        };
+      };
+
+      for (let i = 0; i < maxSteps; i++) {
+        const remT = Math.max(0.12, tf - t);
+        const hT = terrainHeight(s.x, p);
+        const clr = s.z - hT;
+        if (clr < minClr) minClr = clr;
+
+        const k1 = deriv(s, remT);
+        if (k1.u.Tmag > maxT) maxT = k1.u.Tmag;
+        if (k1.u.sat) satCount++;
+
+        if (recordFull) {
+          traj.push({
+            t, x: s.x, z: s.z, vx: s.vx, vz: s.vz,
+            speed: Math.hypot(s.vx, s.vz),
+            m: s.m, T: k1.u.Tmag, Tx: k1.u.Tx, Tz: k1.u.Tz,
+            clr, hT
+          });
+        }
+
+        // Stop on ground contact
+        if (i > 4 && (s.z <= hT || (t >= tf && s.z <= 1.2))) {
+          break;
+        }
+
+        // RK4 integration step
+        const s2 = {
+          x: s.x + 0.5 * dt * k1.dx, z: s.z + 0.5 * dt * k1.dz,
+          vx: s.vx + 0.5 * dt * k1.dvx, vz: s.vz + 0.5 * dt * k1.dvz,
+          m: Math.max(s0.m * 0.25, s.m + 0.5 * dt * k1.dm)
+        };
+        const k2 = deriv(s2, Math.max(0.35, remT - 0.5 * dt));
+
+        const s3 = {
+          x: s.x + 0.5 * dt * k2.dx, z: s.z + 0.5 * dt * k2.dz,
+          vx: s.vx + 0.5 * dt * k2.dvx, vz: s.vz + 0.5 * dt * k2.dvz,
+          m: Math.max(s0.m * 0.25, s.m + 0.5 * dt * k2.dm)
+        };
+        const k3 = deriv(s3, Math.max(0.35, remT - 0.5 * dt));
+
+        const s4 = {
+          x: s.x + dt * k3.dx, z: s.z + dt * k3.dz,
+          vx: s.vx + dt * k3.dvx, vz: s.vz + dt * k3.dvz,
+          m: Math.max(s0.m * 0.25, s.m + dt * k3.dm)
+        };
+        const k4 = deriv(s4, Math.max(0.35, remT - dt));
+
+        s.x += (dt / 6) * (k1.dx + 2 * k2.dx + 2 * k3.dx + k4.dx);
+        s.z += (dt / 6) * (k1.dz + 2 * k2.dz + 2 * k3.dz + k4.dz);
+        s.vx += (dt / 6) * (k1.dvx + 2 * k2.dvx + 2 * k3.dvx + k4.dvx);
+        s.vz += (dt / 6) * (k1.dvz + 2 * k2.dvz + 2 * k3.dvz + k4.dvz);
+        s.m = Math.max(s0.m * 0.25, s.m + (dt / 6) * (k1.dm + 2 * k2.dm + 2 * k3.dm + k4.dm));
+        t += dt;
+      }
+
+      const miss = Math.hypot(s.x, Math.max(0, s.z));
+      const landSpeed = Math.hypot(s.vx, s.vz);
+      const fuelUsed = s0.m - s.m;
+      const safe = minClr >= -1.0 && miss < 12 && landSpeed < 5.5;
+      return { traj, tf: t, miss, landSpeed, fuelUsed, minClr, maxT, safe, satPct: (satCount / Math.max(1, traj.length)) * 100 };
+    }
+
+    function gaussianRand() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+
+    // -------- Recompute Nominal --------
+    function recompute(keepMC = false) {
+      const s0 = { x: state.x0, z: state.z0, vx: state.vx0, vz: state.vz0, m: state.mass };
+      state.nom = simulate(s0, state, null, true);
+      if (!keepMC) {
+        state.mcRuns = [];
+        el('mcBanner').classList.remove('visible');
+      }
+      state.animIdx = Math.min(state.animIdx, state.nom.traj.length - 1);
+      if (state.animIdx < 0) state.animIdx = 0;
+      updateKPIs();
+      drawAll();
+    }
+
+    function runMonteCarlo() {
+      const t0 = performance.now();
+      const runs = [];
+      const N = 100;
+      const posSig = Math.max(18, 0.055 * Math.abs(state.x0));
+      const velSig = Math.max(1.5, 0.09 * Math.abs(state.vx0));
+      const massSig = state.mass * 0.04;
+
+      for (let i = 0; i < N; i++) {
+        const s0 = {
+          x: state.x0 + gaussianRand() * posSig,
+          z: Math.max(100, state.z0 + gaussianRand() * (posSig * 0.6)),
+          vx: state.vx0 + gaussianRand() * velSig,
+          vz: state.vz0 + gaussianRand() * (velSig * 0.6),
+          m: Math.max(state.mass * 0.75, state.mass + gaussianRand() * massSig)
+        };
+        const res = simulate(s0, state, null, true, Math.max(0.18, state.nom.tf / 100));
+        runs.push(res);
+      }
+
+      const elapsed = Math.round(performance.now() - t0);
+      state.mcRuns = runs;
+
+      const okCount = runs.filter(r => r.safe).length;
+      const misses = runs.map(r => r.miss).sort((a, b) => a - b);
+      const p95 = misses[Math.floor(0.95 * (N - 1))];
+      const maxV = Math.max(...runs.map(r => r.landSpeed));
+      const minClr = Math.min(...runs.map(r => r.minClr));
+
+      el('mcSuccess').textContent = Math.round((okCount / N) * 100) + '%';
+      el('mcSuccess').className = 'kpi-val ' + (okCount >= 90 ? 'ok' : okCount >= 70 ? 'warn' : 'bad');
+      el('mcRuntime').textContent = `100 RK4 runs in ${elapsed} ms`;
+      el('mcP95').textContent = p95.toFixed(1) + ' m';
+      el('mcMaxV').textContent = maxV.toFixed(1) + ' m/s';
+      el('mcMinClr').textContent = minClr.toFixed(1) + ' m';
+      el('mcMinClr').className = 'kpi-val ' + (minClr > 5 ? 'ok' : minClr >= 0 ? 'warn' : 'bad');
+      el('mcBanner').classList.add('visible');
+      drawAll();
+    }
+
+    function updateKPIs() {
+      const n = state.nom;
+      const twr = (state.tmax * 1000) / (state.mass * state.g);
+      el('twrReadout').textContent = 'TWR ' + twr.toFixed(2);
+      el('twrReadout').style.color = twr > 1.25 ? 'var(--green)' : 'var(--danger)';
+
+      el('kpiMiss').textContent = n.miss.toFixed(1) + ' m';
+      el('kpiMiss').className = 'kpi-val ' + (n.miss < 4 ? 'ok' : n.miss < 15 ? 'warn' : 'bad');
+
+      el('kpiVel').textContent = n.landSpeed.toFixed(1) + ' m/s';
+      el('kpiVel').className = 'kpi-val ' + (n.landSpeed < 3.5 ? 'ok' : n.landSpeed < 7 ? 'warn' : 'bad');
+
+      el('kpiTf').textContent = n.tf.toFixed(1) + ' s';
+      el('kpiFuel').textContent = Math.round(n.fuelUsed) + ' kg';
+      el('kpiFuelPct').textContent = ((n.fuelUsed / state.mass) * 100).toFixed(1) + '% of m₀';
+
+      el('kpiClr').textContent = Math.max(0, n.minClr).toFixed(0) + ' m';
+      el('kpiClr').className = 'kpi-val ' + (n.minClr > 10 ? 'ok' : n.minClr >= 0 ? 'warn' : 'bad');
+      el('kpiStatus').textContent = n.minClr > 10 ? 'SAFE' : (n.minClr >= 0 ? 'TIGHT' : 'IMPACT');
+
+      el('ridgeHint').textContent = state.showHazard
+        ? `Ridge: x = ${Math.round(state.ridgeX)} m · h = ${Math.round(state.ridgeH)} m`
+        : 'Hazard ridge disabled';
+      el('satReadout').textContent = `Saturation: ${n.satPct.toFixed(0)}% of flight`;
+    }
+
+    // -------- Canvas Coordinate Helpers --------
+    function fitCanvas(c, ctx) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = c.getBoundingClientRect();
+      c.width = Math.max(1, Math.floor(r.width * dpr));
+      c.height = Math.max(1, Math.floor(r.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: r.width, h: r.height };
+    }
+
+    function worldBounds() {
+      const xMin = Math.min(state.x0 * 1.12, -320);
+      const xMax = Math.max(140, Math.abs(state.x0) * 0.14);
+      const zMin = 0;
+      const peak = state.nom ? Math.max(...state.nom.traj.map(pt => pt.z), state.z0) : state.z0;
+      const zMax = Math.max(peak * 1.16, state.z0 * 1.18, state.ridgeH * 1.5);
+      return { xMin, xMax, zMin, zMax };
+    }
+
+    function drawTrajectory() {
+      const { w, h } = fitCanvas(trajCanvas, tCtx);
+      const padL = 44, padR = 24, padT = 20, padB = 30;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const b = worldBounds();
+      const sx = x => padL + ((x - b.xMin) / (b.xMax - b.xMin)) * pw;
+      const sy = z => padT + ph - ((z - b.zMin) / (b.zMax - b.zMin)) * ph;
+
+      tCtx.clearRect(0, 0, w, h);
+
+      // Subtle grid
+      tCtx.strokeStyle = 'rgba(124, 164, 212, 0.09)';
+      tCtx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const gx = padL + (i / 5) * pw;
+        tCtx.beginPath(); tCtx.moveTo(gx, padT); tCtx.lineTo(gx, padT + ph); tCtx.stroke();
+        const gy = padT + (i / 5) * ph;
+        tCtx.beginPath(); tCtx.moveTo(padL, gy); tCtx.lineTo(padL + pw, gy); tCtx.stroke();
+      }
+
+      // Monte Carlo trajectories
+      state.mcRuns.forEach(run => {
+        tCtx.beginPath();
+        run.traj.forEach((pt, idx) => {
+          const px = sx(pt.x), py = sy(pt.z);
+          if (idx === 0) tCtx.moveTo(px, py);
+          else tCtx.lineTo(px, py);
+        });
+        tCtx.strokeStyle = run.safe ? 'rgba(88, 194, 140, 0.22)' : 'rgba(224, 108, 117, 0.35)';
+        tCtx.lineWidth = 1;
+        tCtx.stroke();
+      });
+
+      // Terrain fill
+      tCtx.beginPath();
+      tCtx.moveTo(sx(b.xMin), h);
+      for (let i = 0; i <= 140; i++) {
+        const wx = b.xMin + (i / 140) * (b.xMax - b.xMin);
+        tCtx.lineTo(sx(wx), sy(terrainHeight(wx, state)));
+      }
+      tCtx.lineTo(sx(b.xMax), h);
+      tCtx.closePath();
+      tCtx.fillStyle = 'rgba(201, 174, 116, 0.14)';
+      tCtx.fill();
+      tCtx.strokeStyle = 'rgba(201, 174, 116, 0.72)';
+      tCtx.lineWidth = 1.6;
+      tCtx.stroke();
+
+      // Target pad at (0, 0)
+      const px0 = sx(0), py0 = sy(0);
+      tCtx.strokeStyle = '#58c28c';
+      tCtx.lineWidth = 3;
+      tCtx.beginPath();
+      tCtx.moveTo(px0 - 16, py0);
+      tCtx.lineTo(px0 + 16, py0);
+      tCtx.stroke();
+
+      // Nominal full dashed path
+      const traj = state.nom.traj;
+      tCtx.beginPath();
+      tCtx.setLineDash([4, 4]);
+      traj.forEach((pt, i) => {
+        if (i === 0) tCtx.moveTo(sx(pt.x), sy(pt.z));
+        else tCtx.lineTo(sx(pt.x), sy(pt.z));
+      });
+      tCtx.strokeStyle = 'rgba(124, 164, 212, 0.42)';
+      tCtx.lineWidth = 1.25;
+      tCtx.stroke();
+      tCtx.setLineDash([]);
+
+      // Active flown path up to animIdx
+      const curIdx = Math.max(0, Math.min(state.animIdx, traj.length - 1));
+      tCtx.beginPath();
+      for (let i = 0; i <= curIdx; i++) {
+        const pt = traj[i];
+        if (i === 0) tCtx.moveTo(sx(pt.x), sy(pt.z));
+        else tCtx.lineTo(sx(pt.x), sy(pt.z));
+      }
+      tCtx.strokeStyle = '#7ca4d4';
+      tCtx.lineWidth = 2.6;
+      tCtx.stroke();
+
+      // Thrust vector arrows along nominal
+      if (state.showVectors) {
+        const step = Math.max(1, Math.floor(traj.length / 10));
+        for (let i = 0; i < traj.length; i += step) {
+          const pt = traj[i];
+          const tMag = pt.T || 1;
+          const len = 10 + 18 * (tMag / (state.tmax * 1000));
+          const ux = -pt.Tx / tMag;
+          const uz = -pt.Tz / tMag;
+          const x1 = sx(pt.x), y1 = sy(pt.z);
+          tCtx.strokeStyle = 'rgba(242, 196, 109, 0.65)';
+          tCtx.lineWidth = 1.3;
+          tCtx.beginPath();
+          tCtx.moveTo(x1, y1);
+          tCtx.lineTo(x1 + ux * len, y1 - uz * len);
+          tCtx.stroke();
+        }
+      }
+
+      // Draggable hazard ridge handle
+      if (state.showHazard) {
+        const hx = sx(state.ridgeX);
+        const hy = sy(terrainHeight(state.ridgeX, state));
+        tCtx.beginPath();
+        tCtx.arc(hx, hy, 6.5, 0, Math.PI * 2);
+        tCtx.fillStyle = draggingRidge ? '#f2c46d' : '#c9ae74';
+        tCtx.fill();
+        tCtx.strokeStyle = '#07090d';
+        tCtx.lineWidth = 2;
+        tCtx.stroke();
+      }
+
+      // Current craft position
+      const cur = traj[curIdx];
+      if (cur) {
+        const cx = sx(cur.x), cy = sy(cur.z);
+        tCtx.beginPath();
+        tCtx.arc(cx, cy, 5, 0, Math.PI * 2);
+        tCtx.fillStyle = '#f4f7fb';
+        tCtx.fill();
+        tCtx.strokeStyle = '#7ca4d4';
+        tCtx.lineWidth = 2;
+        tCtx.stroke();
+        el('liveReadout').textContent = `t = ${cur.t.toFixed(1)} s · z = ${cur.z.toFixed(0)} m`;
+      }
+
+      // Axes labels
+      tCtx.fillStyle = '#8490a3';
+      tCtx.font = '10px JetBrains Mono, monospace';
+      tCtx.fillText(`${Math.round(b.zMax)} m`, 4, padT + 8);
+      tCtx.fillText('0 m', 14, padT + ph + 3);
+      tCtx.fillText(`${Math.round(b.xMin)} m`, padL, h - 8);
+      tCtx.fillText('Pad (0 m)', px0 - 24, h - 8);
+    }
+
+    function drawThrustPlot() {
+      const { w, h } = fitCanvas(thrustCanvas, thCtx);
+      const padL = 44, padR = 14, padT = 14, padB = 24;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      thCtx.clearRect(0, 0, w, h);
+
+      const traj = state.nom.traj;
+      const tMax = Math.max(state.nom.tf, 1);
+      const yMax = state.tmax * 1.15;
+      const sx = t => padL + (t / tMax) * pw;
+      const sy = valKN => padT + ph - (valKN / yMax) * ph;
+
+      // Grid
+      thCtx.strokeStyle = 'rgba(124,164,212,0.1)';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (i / 4) * ph;
+        thCtx.beginPath(); thCtx.moveTo(padL, y); thCtx.lineTo(padL + pw, y); thCtx.stroke();
+      }
+
+      // Saturation limit lines
+      const tMinKN = state.tmax * (state.tminPct / 100);
+      [state.tmax, tMinKN].forEach((lim, idx) => {
+        thCtx.beginPath();
+        thCtx.setLineDash([4, 4]);
+        thCtx.moveTo(padL, sy(lim));
+        thCtx.lineTo(padL + pw, sy(lim));
+        thCtx.strokeStyle = idx === 0 ? 'rgba(224, 108, 117, 0.7)' : 'rgba(201, 174, 116, 0.65)';
+        thCtx.lineWidth = 1.1;
+        thCtx.stroke();
+        thCtx.setLineDash([]);
+      });
+
+      // Thrust curve
+      thCtx.beginPath();
+      traj.forEach((pt, i) => {
+        const px = sx(pt.t), py = sy(pt.T / 1000);
+        if (i === 0) thCtx.moveTo(px, py);
+        else thCtx.lineTo(px, py);
+      });
+      thCtx.strokeStyle = '#7ca4d4';
+      thCtx.lineWidth = 2;
+      thCtx.stroke();
+
+      // Synced time cursor
+      const cur = traj[Math.min(state.animIdx, traj.length - 1)];
+      if (cur) {
+        thCtx.strokeStyle = 'rgba(244, 247, 251, 0.38)';
+        thCtx.beginPath();
+        thCtx.moveTo(sx(cur.t), padT);
+        thCtx.lineTo(sx(cur.t), padT + ph);
+        thCtx.stroke();
+      }
+
+      thCtx.fillStyle = '#8490a3';
+      thCtx.font = '10px JetBrains Mono, monospace';
+      thCtx.fillText(`${state.tmax.toFixed(0)}kN`, 4, sy(state.tmax) + 3);
+      thCtx.fillText(`${tMinKN.toFixed(1)}`, 4, sy(tMinKN) + 3);
+      thCtx.fillText('0 s', padL, h - 7);
+      thCtx.fillText(`${tMax.toFixed(0)} s`, padL + pw - 28, h - 7);
+    }
+
+    function drawClearancePlot() {
+      const { w, h } = fitCanvas(clrCanvas, cCtx);
+      const padL = 44, padR = 38, padT = 14, padB = 24;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      cCtx.clearRect(0, 0, w, h);
+
+      const traj = state.nom.traj;
+      const tMax = Math.max(state.nom.tf, 1);
+      const maxClr = Math.max(100, ...traj.map(p => p.clr));
+      const maxSpd = Math.max(15, ...traj.map(p => p.speed));
+      const sx = t => padL + (t / tMax) * pw;
+      const syC = c => padT + ph - (Math.max(0, c) / maxClr) * ph;
+      const syV = v => padT + ph - (v / maxSpd) * ph;
+
+      cCtx.strokeStyle = 'rgba(124,164,212,0.1)';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (i / 4) * ph;
+        cCtx.beginPath(); cCtx.moveTo(padL, y); cCtx.lineTo(padL + pw, y); cCtx.stroke();
+      }
+
+      // Clearance line
+      cCtx.beginPath();
+      traj.forEach((pt, i) => {
+        if (i === 0) cCtx.moveTo(sx(pt.t), syC(pt.clr));
+        else cCtx.lineTo(sx(pt.t), syC(pt.clr));
+      });
+      cCtx.strokeStyle = '#7ca4d4';
+      cCtx.lineWidth = 2;
+      cCtx.stroke();
+
+      // Speed line
+      cCtx.beginPath();
+      traj.forEach((pt, i) => {
+        if (i === 0) cCtx.moveTo(sx(pt.t), syV(pt.speed));
+        else cCtx.lineTo(sx(pt.t), syV(pt.speed));
+      });
+      cCtx.strokeStyle = '#c9ae74';
+      cCtx.lineWidth = 1.8;
+      cCtx.stroke();
+
+      // Synced cursor
+      const cur = traj[Math.min(state.animIdx, traj.length - 1)];
+      if (cur) {
+        cCtx.strokeStyle = 'rgba(244, 247, 251, 0.38)';
+        cCtx.beginPath();
+        cCtx.moveTo(sx(cur.t), padT);
+        cCtx.lineTo(sx(cur.t), padT + ph);
+        cCtx.stroke();
+      }
+
+      cCtx.fillStyle = '#7ca4d4';
+      cCtx.font = '10px JetBrains Mono, monospace';
+      cCtx.fillText(`${Math.round(maxClr)}m`, 4, padT + 9);
+      cCtx.fillStyle = '#c9ae74';
+      cCtx.fillText(`${Math.round(maxSpd)}m/s`, padL + pw + 3, padT + 9);
+      cCtx.fillStyle = '#8490a3';
+      cCtx.fillText('0 s', padL, h - 7);
+      cCtx.fillText(`${tMax.toFixed(0)} s`, padL + pw - 28, h - 7);
+    }
+
+    function drawAll() {
+      if (!state.nom) return;
+      drawTrajectory();
+      drawThrustPlot();
+      drawClearancePlot();
+    }
+
+    // -------- Sync Controls --------
+    function syncSliders() {
+      el('slG').value = state.g;
+      el('valG').textContent = state.g.toFixed(2) + ' m/s²';
+      el('slTmax').value = state.tmax;
+      el('valTmax').textContent = state.tmax.toFixed(1) + ' kN';
+      el('slTmin').value = state.tminPct;
+      el('valTmin').textContent = `${state.tminPct}% (${(state.tmax * state.tminPct / 100).toFixed(1)} kN)`;
+      el('slMass').value = state.mass;
+      el('valMass').textContent = state.mass.toLocaleString() + ' kg';
+      el('slIsp').value = state.isp;
+      el('valIsp').textContent = state.isp + ' s';
+      el('slX0').value = state.x0;
+      el('valX0').textContent = state.x0.toLocaleString() + ' m';
+      el('slZ0').value = state.z0;
+      el('valZ0').textContent = state.z0 + ' m';
+      el('slGain').value = state.gain;
+      el('valGain').textContent = state.gain.toFixed(1) + '×';
+    }
+
+    function applyPreset(name) {
+      const p = PRESETS[name];
+      if (!p) return;
+      Object.assign(state, p, { preset: name, animIdx: 0 });
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+      syncSliders();
+      recompute(false);
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+
+    const sliderMap = [
+      ['slG', 'g', parseFloat],
+      ['slTmax', 'tmax', parseFloat],
+      ['slTmin', 'tminPct', parseInt],
+      ['slMass', 'mass', parseInt],
+      ['slIsp', 'isp', parseInt],
+      ['slX0', 'x0', parseInt],
+      ['slZ0', 'z0', parseInt],
+      ['slGain', 'gain', parseFloat]
+    ];
+    sliderMap.forEach(([id, key, fn]) => {
+      el(id).addEventListener('input', e => {
+        state[key] = fn(e.target.value);
+        syncSliders();
+        recompute(false);
+      });
+    });
+
+    el('btnHazard').addEventListener('click', () => {
+      state.showHazard = !state.showHazard;
+      el('btnHazard').classList.toggle('active', state.showHazard);
+      el('btnHazard').textContent = 'Hazard Ridge: ' + (state.showHazard ? 'ON' : 'OFF');
+      recompute(false);
+    });
+    el('btnVectors').addEventListener('click', () => {
+      state.showVectors = !state.showVectors;
+      el('btnVectors').classList.toggle('active', state.showVectors);
+      el('btnVectors').textContent = 'Thrust Vec: ' + (state.showVectors ? 'ON' : 'OFF');
+      drawAll();
+    });
+    el('btnPlay').addEventListener('click', () => {
+      state.playing = !state.playing;
+      el('btnPlay').textContent = state.playing ? '❚❚ Pause' : '▶ Play';
+      el('btnPlay').classList.toggle('active', !state.playing);
+    });
+    el('btnReplay').addEventListener('click', () => {
+      state.animIdx = 0;
+      state.playing = true;
+      el('btnPlay').textContent = '❚❚ Pause';
+      el('btnPlay').classList.remove('active');
+    });
+    el('btnRunMC').addEventListener('click', runMonteCarlo);
+    el('btnClearMC').addEventListener('click', () => {
+      state.mcRuns = [];
+      el('mcBanner').classList.remove('visible');
+      drawAll();
+    });
+    el('btnReset').addEventListener('click', () => applyPreset(state.preset));
+
+    // -------- Drag Ridge on Canvas --------
+    let draggingRidge = false;
+    function updateRidgeFromPointer(e) {
+      const r = trajCanvas.getBoundingClientRect();
+      const padL = 44, padR = 24, padT = 20, padB = 30;
+      const pw = r.width - padL - padR, ph = r.height - padT - padB;
+      const b = worldBounds();
+      const wx = b.xMin + ((e.clientX - r.left - padL) / Math.max(1, pw)) * (b.xMax - b.xMin);
+      const wz = b.zMin + (1 - (e.clientY - r.top - padT) / Math.max(1, ph)) * (b.zMax - b.zMin);
+
+      state.ridgeX = Math.max(state.x0 * 0.85, Math.min(-90, wx));
+      state.ridgeH = Math.max(30, Math.min(state.z0 * 0.82, wz));
+      recompute(false);
+    }
+    trajCanvas.addEventListener('pointerdown', e => {
+      if (!state.showHazard) return;
+      draggingRidge = true;
+      trajCanvas.classList.add('dragging');
+      trajCanvas.setPointerCapture(e.pointerId);
+      updateRidgeFromPointer(e);
+    });
+    trajCanvas.addEventListener('pointermove', e => {
+      if (!draggingRidge) return;
+      updateRidgeFromPointer(e);
+    });
+    function endDrag() {
+      draggingRidge = false;
+      trajCanvas.classList.remove('dragging');
+    }
+    trajCanvas.addEventListener('pointerup', endDrag);
+    trajCanvas.addEventListener('pointercancel', endDrag);
+
+    // -------- Animation Loop --------
+    let frameTick = 0;
+    function loop() {
+      if (state.playing && state.nom && state.nom.traj.length > 0) {
+        frameTick++;
+        if (frameTick % 2 === 0) {
+          state.animIdx += 1;
+          if (state.animIdx >= state.nom.traj.length + 28) state.animIdx = 0;
+          drawAll();
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', drawAll);
+    syncSliders();
+    recompute(false);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
